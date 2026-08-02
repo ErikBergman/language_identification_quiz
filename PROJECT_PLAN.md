@@ -1,0 +1,931 @@
+# Language Identification Quiz — Project Plan
+
+Status: planning
+Primary audience: humans and LLM coding agents
+Initial deployment: one user, running locally
+Product priority: educational identification guides and adaptive practice
+
+## 1. Purpose
+
+Build a language-identification quiz that plays short recordings and asks the user to identify the spoken language. The app should teach reliable, concrete listening cues and adapt future questions to the user's mistakes.
+
+The first target is approximately 100 of the world's most-spoken languages, with approximately 10 curated recordings per language. The initial app runs locally, stores one user's progress locally, and does not call an LLM at runtime.
+
+This document is the implementation source of truth. If code and this document disagree, stop and resolve the disagreement before adding another feature.
+
+## 2. Non-negotiable development rule
+
+**Implement only one major feature at a time.**
+
+A major feature is any user-visible capability or independently meaningful system behavior, including:
+
+- Playing remote dataset audio.
+- Answering a quiz question.
+- Saving progress.
+- Selecting languages by family, branch, country, or free selection.
+- Searchable answer mode.
+- Showing educational guides.
+- Tracking confusion pairs.
+- Adapting question selection.
+- Creating profiles or synchronization.
+
+An increment may include small supporting work required for its one feature, such as a type definition, one endpoint, a fixture, or focused tests. It must not introduce a second user-visible capability "because it is convenient."
+
+For every increment:
+
+1. State the single primary capability.
+2. State explicit non-goals.
+3. Build the smallest proof of concept.
+4. Demonstrate it manually.
+5. Run its automated checks.
+6. Record new decisions or discoveries.
+7. Stop before starting the next increment.
+
+If an increment becomes difficult to review in one sitting, split it.
+
+## 3. Product principles
+
+1. **Teaching comes before scoring.** A wrong answer should produce a useful, evidence-based lesson.
+2. **Concrete cues beat impressions.** Prefer phonemes, phonotactics, recurring function words, morphology, and identifiable loanword patterns. Avoid vague claims such as "more melodic" unless converted into something objectively listenable.
+3. **Specific help when valuable, general help otherwise.** Do not generate every possible language pair.
+4. **User mistakes shape practice.** Repeated confusions should lead to targeted review without eliminating variety.
+5. **Audio must be predictable.** Curate a small manifest instead of choosing arbitrary dataset records during a quiz.
+6. **Research happens before release.** Guide generation is an offline editorial workflow, not a runtime API call.
+7. **Sources and caveats are part of the content.** A guide should distinguish documented linguistic facts from native-speaker observations.
+8. **Stable identifiers are mandatory.** Display names may change; internal language identity should not.
+
+## 4. Initial technology decisions
+
+These are defaults, not irreversible commitments.
+
+| Area | Initial choice | Reason |
+| --- | --- | --- |
+| App | SvelteKit + TypeScript | Fast local web UI, server routes when needed, path toward a PWA |
+| Styling | Plain CSS with design tokens initially | Avoid a UI-system decision before the interaction is known |
+| Local database | SQLite | Single portable file, reliable writes, easy inspection and migration |
+| Data preparation | Small Python scripts | Strong ecosystem for datasets, audio, CSV, and linguistic data |
+| Language taxonomy | Pinned Glottolog release | Stable Glottocodes and genealogical classification |
+| Primary audio candidate | FLEURS | Consistent read speech, 102 languages, streaming support, transcripts |
+| Audio supplement | Mozilla Common Voice | Fill coverage gaps and add speaker variation where quality allows |
+| Guide storage | Versioned JSON or YAML validated by a schema | Reviewable, static, and usable without runtime LLM calls |
+| Initial deployment | Local SvelteKit server | Minimal operational overhead |
+
+Relevant upstream resources:
+
+- FLEURS dataset: <https://huggingface.co/datasets/google/fleurs>
+- Mozilla Common Voice datasets: <https://commonvoice.mozilla.org/en/datasets>
+- Glottolog downloads: <https://glottolog.org/download>
+- SvelteKit documentation: <https://svelte.dev/docs/kit>
+
+Do not add a native macOS implementation in the MVP. If desktop packaging later becomes useful, evaluate a thin Tauri wrapper around the web app as its own proof of concept.
+
+## 5. Decisions that must be explicit
+
+### 5.1 Language inventory
+
+The working definition is "top 100 by total speakers," not only native speakers. Before populating the full inventory:
+
+- Choose and record a speaker-count source and edition.
+- Freeze the list in the repository; do not calculate it live.
+- Document whether counts combine first- and second-language speakers.
+- Map each entry to a Glottocode and, where available, ISO 639-3.
+- Record macrolanguage, dialect, and standardized-variety decisions.
+- Record the audio variety actually represented. For example, a dataset's locale may be narrower than the language label shown to the user.
+
+Potentially contentious cases such as Arabic varieties, Chinese varieties, Malay/Indonesian, Persian varieties, and Norwegian standards require explicit editorial decisions.
+
+### 5.2 Country-based scope
+
+The country mode means:
+
+> Include languages associated with the selected country, plus languages associated with every country sharing a land border with it.
+
+This requires two pinned datasets:
+
+1. Country-to-language relationships.
+2. Country-to-bordering-country relationships.
+
+Glottolog provides language classification, identifiers, and geographic information, but the app should use a small reviewed country mapping for the supported inventory. Define policies for overseas territories, disputed borders, sign languages, immigrant languages, and languages with very small in-country populations before shipping this mode.
+
+### 5.3 Audio delivery
+
+"Fetch recordings" should mean the app downloads only the current selected clip, not an entire corpus. The app should use a curated manifest of approved records. Whether the audio bytes come directly from an upstream host, a proxy/cache, or later static hosting is an implementation detail behind the manifest.
+
+Never depend on unstable URLs without testing them. Preserve dataset name, release, license, record identifier, and attribution with every clip.
+
+## 6. MVP user journey
+
+The complete journey is a destination, not one implementation increment:
+
+1. The user chooses an eligible-language scope.
+2. The app chooses a language and an approved clip.
+3. The app downloads and plays the clip without revealing its transcript.
+4. The user answers by multiple choice or searchable language list.
+5. The app marks the answer and records the attempt.
+6. The app presents the best available teaching material:
+   - a pair-specific confusion note, if one exists;
+   - otherwise a relevant contrast-group guide;
+   - otherwise the general profiles of the correct and selected languages.
+7. The scheduler uses performance history to influence later questions.
+
+Each step must be introduced separately according to the roadmap below.
+
+## 7. Core data concepts
+
+The exact syntax can change during schema proofs of concept, but these concepts should remain separate.
+
+### Language
+
+```json
+{
+  "id": "swe",
+  "name": "Swedish",
+  "glottocode": "swed1254",
+  "iso639_3": "swe",
+  "audioLocale": "sv-SE",
+  "familyPath": ["Indo-European", "Germanic", "North Germanic"],
+  "countries": ["SE", "FI"],
+  "inventoryRank": 0,
+  "enabled": true
+}
+```
+
+Notes:
+
+- `id` is an app-level immutable identifier.
+- `name` is presentation text, not identity.
+- `familyPath` is derived from a pinned Glottolog release.
+- `countries` is a reviewed product mapping, not an unexamined import.
+- The example values are illustrative until the inventory is researched.
+
+### Audio clip
+
+```json
+{
+  "id": "fleurs-sv-se-validation-123",
+  "languageId": "swe",
+  "source": "fleurs",
+  "sourceRelease": "pinned-version-or-commit",
+  "sourceRecordId": "123",
+  "url": "resolved-or-proxied-url",
+  "durationMs": 8400,
+  "speakerKey": "dataset-specific-anonymous-key",
+  "transcript": "stored for review but hidden during quiz",
+  "license": "CC-BY-4.0",
+  "attribution": "required attribution text",
+  "quality": {
+    "reviewed": true,
+    "speechClear": true,
+    "languageConfirmed": true,
+    "rejectReason": null
+  }
+}
+```
+
+### Attempt
+
+```json
+{
+  "id": "generated-id",
+  "occurredAt": "2026-08-02T12:00:00Z",
+  "clipId": "fleurs-sv-se-validation-123",
+  "correctLanguageId": "swe",
+  "selectedLanguageId": "nor",
+  "answerMode": "multiple-choice",
+  "scopeId": "north-germanic",
+  "responseTimeMs": 5100,
+  "replayCount": 1,
+  "wasCorrect": false
+}
+```
+
+### General guide
+
+```json
+{
+  "id": "profile-swe-v1",
+  "kind": "language-profile",
+  "languageIds": ["swe"],
+  "title": "How to identify Swedish",
+  "cues": [],
+  "sources": [],
+  "reviewStatus": "draft"
+}
+```
+
+### Contrast guide
+
+```json
+{
+  "id": "contrast-north-germanic-v1",
+  "kind": "contrast-group",
+  "languageIds": ["swe", "dan", "nor"],
+  "title": "Swedish, Danish, and Norwegian",
+  "cues": [],
+  "sources": [],
+  "reviewStatus": "draft"
+}
+```
+
+### Pair note
+
+```json
+{
+  "id": "pair-spa-tgl-v1",
+  "kind": "pair-note",
+  "languageIds": ["spa", "tgl"],
+  "title": "Spanish and Tagalog",
+  "cues": [],
+  "sources": [],
+  "reviewStatus": "draft"
+}
+```
+
+### Guide cue
+
+Each cue should answer "what can I actually listen for?"
+
+```json
+{
+  "label": "cue name",
+  "category": "phoneme | phonotactics | function-word | morphology | loanword | prosody",
+  "claim": "A precise, testable statement",
+  "howToHearIt": "A listener-facing explanation",
+  "distinguishesFrom": ["other-language-id"],
+  "examples": ["short example"],
+  "caveat": "Dialect, register, speaker, or frequency limitation",
+  "evidenceType": "reference | dictionary | corpus | native-speaker-observation",
+  "sourceIds": ["source-id"],
+  "confidence": "high | medium | exploratory"
+}
+```
+
+## 8. Guide research and editorial policy
+
+Guides may be drafted with an LLM, but they are repository content and must pass review before being shown as trusted guidance.
+
+### Preferred evidence order
+
+1. Linguistic grammars, phonology references, peer-reviewed sources, and reputable reference works.
+2. Dictionaries and Wiktionary for word forms, pronunciation, and etymology, checked carefully.
+3. Wikipedia for orientation and references, not as the only support for subtle claims.
+4. Corpus evidence for claims about frequency or recurrence.
+5. Reddit, Quora, and similar sources for clearly labeled native-speaker experience and candidate cues.
+
+Community observations can suggest what to investigate. They should not be silently converted into universal linguistic facts.
+
+### Required guide review questions
+
+- Is the cue audible in ordinary speech?
+- Is it frequent enough to help in a short clip?
+- Does it distinguish the claimed languages?
+- Could dialect or speaker variation invalidate it?
+- Is the example correct and safe to reproduce?
+- Does the source support the exact claim?
+- Is a "feel" claim expressed as an observable feature?
+- Is the cue useful without seeing the transcript?
+
+### Prohibited content patterns
+
+- Unsupported stereotypes about speakers or cultures.
+- Claims that all speakers use a feature when it is regional or optional.
+- Long copied passages from sources.
+- Unattributed examples.
+- Circular advice such as "it sounds Swedish."
+- Pair-specific prose that adds nothing beyond the two general profiles.
+
+## 9. Incremental proof-of-concept roadmap
+
+Every numbered increment has exactly one primary capability. Do not combine adjacent increments.
+
+### Increment 0 — Development shell
+
+**Progress (2026-08-02):** Implemented the SvelteKit + TypeScript development shell with a static project page, build identifier, documented local command, type checking, and a minimal render test. Verification completed locally; no Increment 1 audio work was started.
+
+**Primary capability:** The SvelteKit app starts locally and renders one static page.
+
+**Proof of concept:** A page displaying the project name and a build identifier.
+
+**Non-goals:** Audio, questions, answers, persistence, imported data, polished design.
+
+**Acceptance checks:**
+
+- A documented command starts the app.
+- Type checking and one minimal automated test pass.
+- The page renders without console errors.
+
+**Stop point:** Demonstrate the static page and commit before adding audio.
+
+### Increment 1 — One known audio fixture
+
+**Primary capability:** Play and replay one short local audio fixture.
+
+**Proof of concept:** A single play button and a visible loading/error state.
+
+**Non-goals:** Remote fetching, random clips, language choices, scoring.
+
+**Acceptance checks:**
+
+- Playback works in the target browser.
+- Replay works.
+- A missing fixture produces a useful error rather than a broken page.
+
+### Increment 2 — One remote FLEURS sample
+
+**Primary capability:** Fetch and play one pinned remote FLEURS record.
+
+**Proof of concept:** Replace the local fixture with one known dataset record while keeping the same player UI.
+
+**Non-goals:** Random selection, multiple languages, caching, question flow.
+
+**Questions this POC must answer:**
+
+- Can the record be fetched reliably from the local app?
+- Are CORS, authentication, range requests, or URL expiry problems present?
+- Is startup latency acceptable?
+- What attribution data must be retained?
+
+**Acceptance checks:**
+
+- The record plays after a fresh app start.
+- Failure and timeout states are visible.
+- Source, release, license, and record identity are documented.
+
+**Fallback experiment:** If direct browser delivery is unreliable, test one minimal local proxy endpoint in a separate sub-increment before proceeding.
+
+### Increment 3 — Static two-language question
+
+**Primary capability:** Answer one hard-coded two-option question.
+
+**Proof of concept:** Play one clip, choose Swedish or Norwegian, and see correct/incorrect feedback.
+
+**Non-goals:** Next question, statistics, guides, remote manifests, adaptation.
+
+**Acceptance checks:**
+
+- The transcript and filename do not reveal the answer.
+- Exactly one answer can be submitted.
+- Feedback is deterministic and accessible by keyboard.
+
+### Increment 4 — Advance through a fixed question list
+
+**Primary capability:** Move from a completed question to the next question.
+
+**Proof of concept:** A fixed sequence of three fixture questions.
+
+**Non-goals:** Randomization, persistence, sophisticated scheduling.
+
+**Acceptance checks:**
+
+- State resets correctly between questions.
+- Double-clicking cannot skip a question.
+- End-of-sequence behavior is explicit.
+
+### Increment 5 — Audio manifest contract
+
+**Primary capability:** Load quiz clips from a validated manifest.
+
+**Proof of concept:** Represent two languages and two clips per language in a checked-in manifest.
+
+**Non-goals:** Dataset harvesting, 100 languages, quality-review tooling.
+
+**Acceptance checks:**
+
+- Invalid or duplicate clip IDs fail validation.
+- Every clip maps to a known language.
+- Attribution and license fields are required.
+- Quiz code no longer contains hard-coded clip metadata.
+
+### Increment 6 — FLEURS selection script for one language
+
+**Primary capability:** Produce candidate manifest entries for one language from FLEURS.
+
+**Proof of concept:** A repeatable script selects approximately 20 candidates for one target language for human review.
+
+**Non-goals:** Automatic acceptance, all languages, Common Voice, audio normalization.
+
+**Acceptance checks:**
+
+- The source release and selection seed are pinned.
+- Re-running with the same inputs is reproducible.
+- Candidate metadata includes duration, transcript, speaker information when available, and stable source identity.
+
+### Increment 7 — Manual clip review workflow
+
+**Primary capability:** Mark candidate clips accepted or rejected.
+
+**Proof of concept:** Review one language down to 10 approved clips using a simple file-based workflow or minimal internal page.
+
+**Non-goals:** Reviewing multiple languages, automated audio-quality scoring, user-facing admin UI.
+
+**Suggested rejection reasons:**
+
+- Clipped or corrupt audio.
+- Excessive silence or noise.
+- Incorrect or uncertain language.
+- Too short to identify.
+- Excessively long.
+- Duplicate sentence or speaker overrepresentation.
+- Transcript or metadata leaks the answer through the UI.
+
+**Acceptance checks:**
+
+- Every reviewed candidate has a decision.
+- Rejections retain a reason.
+- Exactly 10 approved clips can be exported into the quiz manifest.
+
+### Increment 8 — First five-language audio pack
+
+**Primary capability:** Quiz across five languages using curated remote clips.
+
+**Proof of concept:** Choose one useful contrast cluster, such as Swedish, Danish, Norwegian, German, and Dutch.
+
+**Non-goals:** Full inventory, family filters, guides, persistence.
+
+**Acceptance checks:**
+
+- Each language has multiple approved clips.
+- No clip repeats until the small pool has been cycled, unless unavoidable.
+- Network errors do not corrupt quiz state.
+
+### Increment 9 — Attempt event model
+
+**Primary capability:** Represent each submitted answer as a typed attempt event in memory.
+
+**Proof of concept:** Show a temporary developer view of the current session's attempt events.
+
+**Non-goals:** Saving to disk, dashboards, scheduling changes.
+
+**Acceptance checks:**
+
+- Each submission produces exactly one event.
+- Correct language, selected language, clip, timing, and replay count are captured.
+- Reloading the page may still erase events at this stage.
+
+### Increment 10 — SQLite persistence
+
+**Primary capability:** Save and reload attempts locally.
+
+**Proof of concept:** Submit answers, restart the app, and verify that attempts remain.
+
+**Non-goals:** Profiles, cloud sync, statistics UI, adaptation.
+
+**Acceptance checks:**
+
+- Database location is documented.
+- Schema creation and migration are repeatable.
+- Interrupted or duplicate submissions do not create corrupt state.
+- The user can inspect or export their own data through a documented developer procedure.
+
+### Increment 11 — Basic performance summary
+
+**Primary capability:** Display overall and per-language accuracy from stored attempts.
+
+**Proof of concept:** A simple text/table summary; no charting library yet.
+
+**Non-goals:** Confusion matrix, adaptive scheduling, achievements.
+
+**Acceptance checks:**
+
+- Empty-state behavior is clear.
+- Calculations are covered by unit tests.
+- Repeated attempts and incorrect selections are counted consistently.
+
+### Increment 12 — Language inventory schema
+
+**Primary capability:** Validate a small canonical language inventory.
+
+**Proof of concept:** Add 10 researched languages with app ID, names, Glottocode, ISO code, variety notes, and source metadata.
+
+**Non-goals:** Full top 100, Glottolog import automation, family selection UI.
+
+**Acceptance checks:**
+
+- IDs are unique and immutable.
+- Every audio manifest language exists in the inventory.
+- Ambiguities are documented rather than hidden.
+
+### Increment 13 — Pinned Glottolog family import
+
+**Primary capability:** Derive family paths for the small inventory from a pinned Glottolog release.
+
+**Proof of concept:** Generate and inspect paths for the 10-language sample.
+
+**Non-goals:** Full inventory, country geography, family filter UI.
+
+**Acceptance checks:**
+
+- The release version and attribution are recorded.
+- Re-running the import is deterministic.
+- Manual exceptions are explicit and preserved.
+
+### Increment 14 — Free-selection scope
+
+**Primary capability:** Let the user choose an arbitrary set of eligible languages.
+
+**Proof of concept:** Checkboxes for the small inventory, with a minimum of two selected languages.
+
+**Non-goals:** Searchable answers, family/branch/country shortcuts, saved presets.
+
+**Acceptance checks:**
+
+- The quiz draws only from selected languages.
+- Invalid one-language scopes cannot start.
+- Changing scope has defined effects on an active quiz.
+
+### Increment 15 — Family scope
+
+**Primary capability:** Select all supported languages under one top-level Glottolog family.
+
+**Proof of concept:** One family selector populated from imported taxonomy.
+
+**Non-goals:** Subbranch selection, country scope, arbitrary family-tree browsing.
+
+**Acceptance checks:**
+
+- The resulting language set is previewed before starting.
+- Families with fewer than two supported languages are disabled or explained.
+- Selection uses identifiers, not string matching on names.
+
+### Increment 16 — Subbranch scope
+
+**Primary capability:** Select all supported descendants of a Glottolog subbranch.
+
+**Proof of concept:** A small branch picker supporting the contrast cluster used earlier.
+
+**Non-goals:** Country scope, full interactive taxonomy visualization.
+
+**Acceptance checks:**
+
+- Descendant calculation is tested.
+- The UI distinguishes family, branch, language, and dialect levels.
+- Large branches remain usable.
+
+### Increment 17 — Country-language mapping
+
+**Primary capability:** Resolve one selected country to supported languages spoken there.
+
+**Proof of concept:** Use Sweden with a small manually reviewed mapping.
+
+**Non-goals:** Border expansion, every country, automatic geospatial inference.
+
+**Acceptance checks:**
+
+- Mapping sources and editorial inclusion rules are documented.
+- Official, regional, minority, and immigrant-language policy is explicit.
+- The resolved language set is visible to the user.
+
+### Increment 18 — Bordering-country expansion
+
+**Primary capability:** Add languages from land-bordering countries.
+
+**Proof of concept:** Expand Sweden to its land neighbors using a pinned border table.
+
+**Non-goals:** Maritime borders, disputed-border UI, global rollout.
+
+**Acceptance checks:**
+
+- Neighbor relationships are symmetric where intended.
+- Duplicate languages are removed by ID.
+- Border and territory policy is tested and documented.
+
+### Increment 19 — Multiple-choice distractor policy
+
+**Primary capability:** Generate useful answer options for each question.
+
+**Proof of concept:** For the five-language pack, select distractors from the active scope without duplicates.
+
+**Non-goals:** Search mode, adaptive distractors, guides.
+
+**Acceptance checks:**
+
+- The correct language is always present exactly once.
+- Option order is unbiased.
+- Distractors never fall outside the active scope.
+- The number of options is defined when the scope is small.
+
+### Increment 20 — Searchable answer mode
+
+**Primary capability:** Answer from a searchable list of all languages in the active scope.
+
+**Proof of concept:** Keyboard-accessible search and selection over the current inventory.
+
+**Non-goals:** Fuzzy multilingual aliases, adaptation, changing multiple-choice behavior.
+
+**Acceptance checks:**
+
+- Search handles names and approved aliases.
+- Keyboard-only submission works.
+- The mode is captured in attempt events.
+- Search text cannot leak the correct answer.
+
+### Increment 21 — One general identification guide
+
+**Primary capability:** Show a researched general guide for one language after answering.
+
+**Proof of concept:** A Swedish profile with structured cues, citations, caveats, and review status.
+
+**Non-goals:** Contrast groups, pair notes, automatic guide choice, LLM generation pipeline.
+
+**Acceptance checks:**
+
+- Content validates against the guide schema.
+- Only approved content appears in the normal quiz UI.
+- Every factual cue has supporting source metadata.
+- The guide remains understandable without linguistic training.
+
+### Increment 22 — One contrast-group guide
+
+**Primary capability:** Teach distinctions within one curated group.
+
+**Proof of concept:** A Swedish–Danish–Norwegian guide organized by audible contrasts.
+
+**Non-goals:** Pair-specific notes, automatic group discovery, all language families.
+
+**Acceptance checks:**
+
+- Each cue states which languages it distinguishes.
+- Claims include dialect and frequency caveats.
+- The guide avoids duplicating general profiles without adding contrastive value.
+
+### Increment 23 — One exceptional pair note
+
+**Primary capability:** Add focused guidance for one worthwhile cross-family confusion.
+
+**Proof of concept:** Spanish–Tagalog, including carefully qualified Spanish-loanword guidance.
+
+**Non-goals:** Generating every pair, mining user data, automatic publication.
+
+**Acceptance checks:**
+
+- The note explains why the confusion is plausible.
+- It adds information beyond both general profiles.
+- Loanword claims have appropriate etymological or lexical support.
+
+### Increment 24 — Guide fallback resolver
+
+**Primary capability:** Select the most relevant available guide after a wrong answer.
+
+**Proof of concept:** Resolve in this order: exact pair note, shared contrast group, two general profiles.
+
+**Non-goals:** Generating content, adaptive scheduling, recommendations based on all history.
+
+**Acceptance checks:**
+
+- Resolution order has deterministic unit tests.
+- Missing or draft guides fail gracefully.
+- A correct answer still offers the correct language's general guide when available.
+
+### Increment 25 — Confusion matrix
+
+**Primary capability:** Aggregate wrong answers by correct/selected language pair.
+
+**Proof of concept:** A simple table showing the user's most common directional confusions.
+
+**Non-goals:** Changing question selection, charts, guide generation.
+
+**Acceptance checks:**
+
+- Swedish→Norwegian is distinct from Norwegian→Swedish in raw data.
+- A combined symmetric view may be derived but does not replace directional counts.
+- Aggregation is tested against fixture attempts.
+
+### Increment 26 — Adaptive language weighting
+
+**Primary capability:** Increase practice frequency for languages with weak performance.
+
+**Proof of concept:** A documented, deterministic weighting formula using accuracy and recency.
+
+**Non-goals:** Adaptive distractors, full spaced repetition, hidden machine learning.
+
+**Safety constraints:**
+
+- Preserve a configurable amount of broad review.
+- Cap weights so one weak language cannot monopolize the session.
+- Make the chosen language and weight inspectable in developer mode.
+
+**Acceptance checks:**
+
+- Simulations show weak languages appearing more often.
+- New languages still appear.
+- A fixed random seed produces a reproducible test sequence.
+
+### Increment 27 — Adaptive confusion-pair practice
+
+**Primary capability:** Prefer known confusion partners as multiple-choice distractors or targeted mini-sessions.
+
+**Proof of concept:** Repeated Swedish/Norwegian confusion raises the probability of practicing that contrast.
+
+**Non-goals:** Altering language weighting in the same increment, content generation, opaque personalization.
+
+**Acceptance checks:**
+
+- The existing language-weighting behavior remains covered by regression tests.
+- Pair emphasis decays or relaxes after improvement.
+- The user can start a normal non-adaptive session.
+
+### Increment 28 — Ten-language vertical slice
+
+**Primary capability:** Operate the complete researched workflow across 10 languages.
+
+**Proof of concept:** Ten languages, 10 approved clips each, scopes relevant to them, stored progress, general guides, selected contrast groups, and adaptation.
+
+This is an integration milestone rather than permission to build missing major features together. It may begin only after the required individual increments exist.
+
+**Acceptance checks:**
+
+- A new local installation can be set up from documentation.
+- At least 100 clips are attributable and reviewed.
+- A multi-session manual test completes without corrupt state.
+- Guide coverage and fallback behavior are audited.
+- Performance is acceptable on a normal local connection.
+
+### Increment 29 — Expand inventory to 25 languages
+
+**Primary capability:** Prove that content and audio workflows scale beyond the pilot.
+
+**Non-goals:** Jumping directly to 100, accounts, deployment.
+
+**Acceptance checks:**
+
+- The import/review process does not require code edits per language.
+- Missing FLEURS coverage has an explicit fallback decision.
+- Time spent per language and guide is measured.
+
+### Increment 30 — Expand inventory to 50 languages
+
+**Primary capability:** Stress-test taxonomy, country mapping, search, and guide fallback coverage.
+
+**Non-goals:** New quiz modes or account features.
+
+**Acceptance checks:**
+
+- Search remains responsive.
+- Taxonomy exceptions are manageable and documented.
+- Guide gaps produce useful general fallback rather than blank screens.
+
+### Increment 31 — Expand inventory to 100 languages
+
+**Primary capability:** Complete the frozen initial language inventory and approved clip pack.
+
+**Non-goals:** Cloud profiles, social features, mobile-native apps.
+
+**Acceptance checks:**
+
+- Every language has a reviewed identity record and audio-variety note.
+- Target clip counts and any exceptions are documented.
+- Every clip has provenance and license metadata.
+- Every language has at least an approved general guide or an explicit editorial exception.
+
+## 10. Testing strategy
+
+Testing should grow with behavior, not anticipate the entire future app.
+
+### Unit tests
+
+- Manifest and content schema validation.
+- Quiz state transitions.
+- Attempt aggregation.
+- Taxonomy descendant resolution.
+- Country and border expansion.
+- Guide fallback resolution.
+- Scheduling weights and caps.
+
+### Integration tests
+
+- Loading a manifest and producing a question.
+- Submitting an answer and saving exactly one attempt.
+- Restarting and reading SQLite state.
+- Resolving a wrong answer to the appropriate guide.
+
+### Browser tests
+
+Add only after the relevant behavior exists:
+
+- Audio loading, play, replay, and failure.
+- Keyboard answer flow.
+- Next-question state reset.
+- Scope selection.
+- Searchable answer mode.
+
+### Content tests
+
+- IDs and cross-references resolve.
+- Approved guides contain sources and caveats.
+- Draft guides do not appear in the normal UI.
+- Audio transcripts never render in quiz mode.
+- Licenses and required attribution are available.
+
+### Manual editorial QA
+
+Automated tests cannot confirm that a recording is pleasant, correctly labeled, or pedagogically useful. Audio and guide content require human review.
+
+## 11. Observability for a local app
+
+Keep debugging transparent and privacy-preserving.
+
+- Log clip ID, source, fetch duration, and failure category; do not log audio bytes.
+- Provide an opt-in developer view of question selection and scheduler weights.
+- Record content and data schema versions with attempts where migrations may affect interpretation.
+- Make the SQLite path and reset/export procedures explicit.
+- Do not add analytics or remote telemetry to the MVP.
+
+## 12. Performance targets for proofs of concept
+
+Initial targets, subject to measurement:
+
+- App shell interactive within 2 seconds on the development machine.
+- Cached clip begins playback within 300 ms.
+- Uncached clip normally begins playback within 2 seconds on a typical broadband connection.
+- Search interaction feels immediate for 100 languages.
+- Advancing to the next question does not wait for nonessential statistics work.
+
+Preload at most the next selected clip after the current question is stable. Do not build sophisticated caching until measurements show a need.
+
+## 13. Accessibility and privacy baseline
+
+- Every quiz action must be keyboard accessible.
+- Do not rely on color alone for correct/incorrect feedback.
+- Respect reduced-motion preferences.
+- Provide visible audio loading and failure states.
+- Do not show transcripts before an answer.
+- Store progress only on the user's computer during the MVP.
+- Do not collect names, email addresses, or remote analytics.
+- Document how to back up, export, and delete local progress when persistence is added.
+
+## 14. Out of scope for the first local MVP
+
+- User accounts and cloud synchronization.
+- Runtime LLM calls.
+- Multiplayer or leaderboards.
+- Native mobile applications.
+- A native macOS codebase.
+- Speech recognition or automatic transcript grading.
+- Automatically publishing unreviewed guide content.
+- Exhaustive guides for every language pair.
+- Arbitrary live sampling from entire speech corpora.
+- Offline distribution of every upstream dataset.
+
+## 15. Risks and early experiments
+
+| Risk | Earliest experiment | Possible response |
+| --- | --- | --- |
+| Upstream audio URLs are slow or unstable | Increment 2 | Local proxy/cache or small hosted derivative pack, subject to license |
+| FLEURS does not match the top-100 inventory | Inventory audit after Increment 12 | Supplement with Common Voice or document replacements |
+| Read speech is too uniform | Five-language pack review | Mix in reviewed spontaneous/community recordings later |
+| Language labels hide dialect differences | Inventory schema POC | Show variety metadata and avoid unsupported broad claims |
+| Country-language mapping becomes political or huge | Sweden-only POC | Publish a narrow inclusion policy and allow reviewed overrides |
+| Guide claims are hard to verify | One-guide POC | Tighten schema, evidence labels, and editorial checklist |
+| Adaptive practice becomes repetitive | Scheduler simulation | Add weight caps and guaranteed exploration |
+| Ten clips cause memorization | Ten-language vertical slice | Increase clips only for affected languages after measurement |
+| SQLite complicates early UI work | In-memory event POC first | Delay persistence until event semantics are stable |
+
+## 16. Definition of done for the local MVP
+
+The MVP is done when:
+
+- The frozen supported inventory is available with explicit variety decisions.
+- Each supported language has a reviewed set of clips or a documented exception.
+- The user can create free, family, subbranch, and country-plus-neighbor scopes.
+- Both multiple-choice and searchable answer modes work.
+- Attempts survive app restarts in a local SQLite database.
+- The user can see performance summaries and major confusions.
+- Approved general guides exist, with contrast and pair notes where editorially valuable.
+- Wrong answers resolve to the best available educational material.
+- Adaptive practice increases useful repetition without eliminating variety.
+- Setup, data provenance, attribution, backup, export, and deletion are documented.
+- Automated checks and a complete manual quiz run pass.
+
+## 17. Instructions for future LLM agents
+
+Before changing code:
+
+1. Read this entire document.
+2. Inspect the repository and current test status.
+3. Identify the earliest incomplete increment.
+4. Propose or implement only that increment unless the user explicitly chooses another.
+5. Preserve unrelated user changes.
+
+In every implementation handoff, report:
+
+- The one primary capability implemented.
+- Files changed.
+- Tests and manual proof performed.
+- Known limitations.
+- The next single increment, without silently beginning it.
+
+Do not:
+
+- Combine adjacent roadmap increments into one change.
+- Add packages for speculative future use.
+- Populate large generated datasets before validating the small workflow.
+- Treat an LLM-generated linguistic statement as verified.
+- change stable language IDs casually.
+- Fetch or expose a transcript in a way that reveals the answer.
+- Begin the 100-language expansion before the 10-, 25-, and 50-language gates pass.
+
+When blocked, record the precise failed assumption and build the smallest experiment that resolves it. Prefer evidence from a running proof of concept over architectural speculation.
+
+## 18. Immediate next action
+
+Begin with **Increment 0 only**: scaffold the smallest SvelteKit + TypeScript app, render one static page, add the minimal checks, demonstrate it, and stop.
