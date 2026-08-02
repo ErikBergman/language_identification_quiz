@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AUDIO_LOAD_ERROR, getPlayerView } from './player';
+import { AUDIO_LOAD_ERROR, AUDIO_TIMEOUT_ERROR, getPlayerView } from './player';
 
 describe('audio player view', () => {
 	it('offers replay after playback ends', () => {
@@ -11,11 +11,19 @@ describe('audio player view', () => {
 		});
 	});
 
-	it('shows a useful, retryable missing-fixture error', () => {
+	it('shows a useful, retryable remote-loading error', () => {
 		expect(getPlayerView('error')).toEqual({
 			buttonLabel: 'Try again',
 			disabled: false,
 			statusMessage: AUDIO_LOAD_ERROR
+		});
+	});
+
+	it('distinguishes a remote timeout from other failures', () => {
+		expect(getPlayerView('timeout')).toEqual({
+			buttonLabel: 'Try again',
+			disabled: false,
+			statusMessage: AUDIO_TIMEOUT_ERROR
 		});
 	});
 });

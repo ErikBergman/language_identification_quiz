@@ -1,11 +1,12 @@
 # Language Identification Quiz
 
-The current proof of concept plays and replays one local audio fixture sourced from the open FLEURS spoken-language dataset. It includes visible loading and error states; quiz behavior is intentionally not included yet.
+The current proof of concept plays one pinned FLEURS clip through a verified local server cache, then prefetches two more clips in parallel. The cache validates byte length and SHA-256 before storing audio, supports browser range requests, and persists under `.cache/audio`. Random selection, cache eviction, and quiz behavior are intentionally not included yet.
 
 ## Requirements
 
 - Node.js 18.14 or newer
 - npm 9 or newer
+- Internet access to `huggingface.co` on the first request for each clip
 
 ## Run locally
 
@@ -16,7 +17,7 @@ npm run dev -- --open
 
 The terminal prints the local URL (normally <http://localhost:5173>).
 
-The checked-in fixture and its attribution are documented in [`static/audio/README.md`](static/audio/README.md).
+The three pinned records, mirror revision, checksums, transcripts, attribution, and earlier delivery experiments are documented in [`static/audio/README.md`](static/audio/README.md).
 
 ## Checks
 

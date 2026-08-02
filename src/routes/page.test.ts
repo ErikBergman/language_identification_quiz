@@ -9,8 +9,10 @@ describe('development shell', () => {
 
 		expect(head).toContain('<title>Language Identification Quiz</title>');
 		expect(body).toContain('Language Identification Quiz');
-		expect(body).toContain('poc-1');
-		expect(body).toContain('/audio/fleurs-sv-se-validation-1557.wav');
+		expect(body).toContain('poc-2b');
+		expect(body).toContain('Local cache:');
+		expect(body).toContain('data-clip-count="3"');
+		expect(body).not.toContain('/audio/fleurs-sv-se-validation-1557.wav');
 		expect(body).toContain('Play clip');
 	});
 });

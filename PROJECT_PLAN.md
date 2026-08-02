@@ -334,6 +334,17 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 2 — One remote FLEURS sample
 
+**Progress (2026-08-02):** Implemented on-demand browser delivery of the same pinned Swedish FLEURS validation record used in Increment 1. The app requests fresh Dataset Viewer metadata, validates the record identity and revision before accepting its temporary signed audio URL, and exposes separate retryable timeout and general failure alerts. Direct browser playback, replay, timeout, failure, recovery, console, and network behavior were verified; no Increment 3 question behavior was added.
+
+**Decisions and discoveries:**
+
+- The original pinned repository stores validation audio inside a 186 MB archive, so it does not provide a practical stable per-record browser URL.
+- The official Dataset Viewer row endpoint returns a temporary signed per-record asset URL whose path contains the pinned dataset revision. The app fetches fresh metadata instead of storing the expiring signature.
+- Direct cross-origin delivery required no authentication in the tested browser. The metadata request returned HTTP 200 and the WAV media request returned HTTP 206, so browser range delivery works.
+- One cold metadata request took approximately 16.8 seconds and the following audio response approximately 0.2 seconds. A warm fresh-page fetch began playback in approximately 1.3 seconds. The app currently bounds the complete audio-startup operation at 20 seconds; cold-start latency should be monitored before relying on this endpoint for a multi-question experience.
+- A local proxy was not introduced because direct delivery succeeded. If latency or availability proves unreliable in later testing, the plan's proxy fallback remains a separate sub-increment.
+- A later scaling check returned HTTP 401 for one-, two-, and three-row Dataset Viewer requests even though the public dataset API remained available. Increment 2b superseded this live delivery route.
+
 **Primary capability:** Fetch and play one pinned remote FLEURS record.
 
 **Proof of concept:** Replace the local fixture with one known dataset record while keeping the same player UI.
@@ -354,6 +365,26 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Source, release, license, and record identity are documented.
 
 **Fallback experiment:** If direct browser delivery is unreliable, test one minimal local proxy endpoint in a separate sub-increment before proceeding.
+
+### Increment 2b — Verified three-clip local delivery cache
+
+**Progress (2026-08-02):** Implemented a manifest-backed SvelteKit audio endpoint for three pinned Swedish FLEURS mirror files. The server downloads each clip once, validates byte length and SHA-256, stores it atomically under `.cache/audio`, shares concurrent requests, and serves browser byte ranges. The player prefetches clips 2 and 3 concurrently after clip 1 begins; no question or clip-selection flow was added.
+
+**Primary capability:** Fetch three pinned clips once and serve them from a verified local cache.
+
+**Proof of concept:** Play clip 1 through the local endpoint and prefetch clips 2 and 3 in parallel.
+
+**Non-goals:** Answering questions, selecting clips, randomization, cache eviction, multiple languages, or a general manifest schema.
+
+**Acceptance checks:**
+
+- A cold request validates and stores the upstream bytes.
+- Concurrent requests for one uncached clip share one download.
+- Browser range requests receive HTTP 206.
+- Clips 2 and 3 prefetch concurrently after clip 1 starts.
+- A later request is served from disk without contacting upstream.
+
+**Measured result:** Clip 1 took 2.19 seconds on a cold local range request and 8 ms on the following disk hit. Clips 2 and 3 completed concurrent cold downloads in 1.27 and 1.36 seconds, so their combined wall time was approximately 1.36 seconds rather than their 2.63-second sequential sum.
 
 ### Increment 3 — Static two-language question
 
