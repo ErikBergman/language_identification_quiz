@@ -318,6 +318,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 1 — One known audio fixture
 
+**Progress (2026-08-02):** Implemented play and replay for one checked-in Swedish FLEURS fixture, with visible loading, ready, playing, ended, and useful error states. The fixture's pinned source identity, license, transcript, duration, and checksum are documented; no remote runtime fetching or quiz behavior was added.
+
 **Primary capability:** Play and replay one short local audio fixture.
 
 **Proof of concept:** A single play button and a visible loading/error state.

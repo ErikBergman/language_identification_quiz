@@ -1,6 +1,6 @@
 # Language Identification Quiz
 
-The first proof of concept is a minimal SvelteKit + TypeScript development shell. It renders the project name and build identifier; quiz and audio behavior are intentionally not included yet.
+The current proof of concept plays and replays one local audio fixture sourced from the open FLEURS spoken-language dataset. It includes visible loading and error states; quiz behavior is intentionally not included yet.
 
 ## Requirements
 
@@ -15,6 +15,8 @@ npm run dev -- --open
 ```
 
 The terminal prints the local URL (normally <http://localhost:5173>).
+
+The checked-in fixture and its attribution are documented in [`static/audio/README.md`](static/audio/README.md).
 
 ## Checks
 
