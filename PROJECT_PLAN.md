@@ -386,6 +386,16 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 **Measured result:** Clip 1 took 2.19 seconds on a cold local range request and 8 ms on the following disk hit. Clips 2 and 3 completed concurrent cold downloads in 1.27 and 1.36 seconds, so their combined wall time was approximately 1.36 seconds rather than their 2.63-second sequential sum.
 
+### Increment 2c — Benchmark-based startup progress
+
+**Progress (2026-08-02):** Added a small startup progress bar that immediately prepares the current clip manifest in parallel. Its time-based estimate advances toward 95% using the measured cold-cache timings, then completes from the real fetch result. Playback becomes available when preparation settles; failed clips remain retryable on demand.
+
+**Estimate:** Downloads use six concurrent requests. The first batch is budgeted at 2.2 seconds from the measured one-clip cold request; each additional batch adds 0.88 seconds, fitted to the measured 4.83-second wall time for 20 clips. This gives the current three-clip manifest one 2.2-second batch and a 20-clip manifest approximately 4.84 seconds.
+
+**Primary capability:** Give the user visible, evidence-based feedback while initial quiz audio is prepared.
+
+**Non-goals:** Exact byte-level progress, cache eviction, adaptive timing, question flow, or background loading beyond the current manifest.
+
 ### Increment 3 — Static two-language question
 
 **Primary capability:** Answer one hard-coded two-option question.
@@ -961,4 +971,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Begin with **Increment 0 only**: scaffold the smallest SvelteKit + TypeScript app, render one static page, add the minimal checks, demonstrate it, and stop.
+Increment 2c is complete. Begin **Increment 3 only**: add one hard-coded Swedish-or-Norwegian question around the existing prepared clip, show deterministic accessible feedback, verify it, and stop before adding question advancement or statistics.

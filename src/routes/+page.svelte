@@ -1,60 +1,72 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 
 	import { AUDIO_CLIPS, FLEURS_MIRROR_REVISION, getAudioEndpoint } from '$lib/audio-clips';
+	import { estimateAudioLoadMs } from '$lib/audio-load-estimate';
 	import { BUILD_ID } from '$lib/build';
 	import { getPlayerView, type PlaybackPhase } from '$lib/player';
 
 	const AUDIO_START_TIMEOUT_MS = 20_000;
 	const primaryClip = AUDIO_CLIPS[0];
-	const remainingClips = AUDIO_CLIPS.slice(1);
-	type CachePhase = 'idle' | 'prefetching' | 'ready' | 'partial';
+	const estimatedLoadMs = estimateAudioLoadMs(AUDIO_CLIPS.length);
+	const estimatedLoadSeconds = (estimatedLoadMs / 1_000).toFixed(1);
+	type CachePhase = 'preparing' | 'ready' | 'partial';
 
 	let audioElement: HTMLAudioElement;
-	let phase: PlaybackPhase = 'ready';
+	let phase: PlaybackPhase = 'loading';
 	let audioSrc: string | null = null;
 	let activeRequest: AbortController | null = null;
-	let cachePhase: CachePhase = 'idle';
+	let prepareRequest: AbortController | null = null;
+	let progressTimer: number | undefined;
+	let cachePhase: CachePhase = 'preparing';
 	let cachedClipCount = 0;
-	let prefetchStarted = false;
+	let loadProgress = 0;
 	$: playerView = getPlayerView(phase);
 	$: cacheMessage = getCacheMessage(cachePhase, cachedClipCount);
 
 	function getCacheMessage(currentPhase: CachePhase, cachedCount: number): string {
 		switch (currentPhase) {
-			case 'prefetching':
-				return `Local cache: ${cachedCount} of ${AUDIO_CLIPS.length} clips ready; fetching the rest…`;
+			case 'preparing':
+				return `Preparing ${AUDIO_CLIPS.length} clips · usually about ${estimatedLoadSeconds} seconds`;
 			case 'ready':
-				return `Local cache: all ${AUDIO_CLIPS.length} clips ready.`;
+				return `${AUDIO_CLIPS.length} clips ready`;
 			case 'partial':
-				return `Local cache: ${cachedCount} of ${AUDIO_CLIPS.length} clips ready.`;
-			case 'idle':
+				return `${cachedCount} of ${AUDIO_CLIPS.length} clips ready; remaining clips load on demand`;
 			default:
-				return `Local cache: the first clip loads on demand; ${remainingClips.length} more prefetch after playback starts.`;
+				return '';
 		}
 	}
 
-	async function prefetchRemainingClips() {
-		if (prefetchStarted) return;
-		prefetchStarted = true;
-		cachedClipCount = 1;
-		cachePhase = 'prefetching';
+	async function prepareAudio() {
+		const request = new AbortController();
+		prepareRequest = request;
+		const startedAt = performance.now();
+
+		progressTimer = window.setInterval(() => {
+			const estimatedProgress = Math.floor(((performance.now() - startedAt) / estimatedLoadMs) * 100);
+			loadProgress = Math.min(95, estimatedProgress);
+		}, 50);
 
 		const results = await Promise.allSettled(
-			remainingClips.map(async (clip) => {
-				const response = await fetch(getAudioEndpoint(clip.id));
+			AUDIO_CLIPS.map(async (clip) => {
+				const response = await fetch(getAudioEndpoint(clip.id), { signal: request.signal });
 				if (!response.ok) throw new Error(`Could not cache ${clip.id}.`);
 				await response.arrayBuffer();
 			})
 		);
 
-		cachedClipCount = 1 + results.filter((result) => result.status === 'fulfilled').length;
+		if (request.signal.aborted) return;
+		if (progressTimer !== undefined) window.clearInterval(progressTimer);
+		progressTimer = undefined;
+		prepareRequest = null;
+		loadProgress = 100;
+		cachedClipCount = results.filter((result) => result.status === 'fulfilled').length;
 		cachePhase = cachedClipCount === AUDIO_CLIPS.length ? 'ready' : 'partial';
+		phase = 'ready';
 	}
 
 	function handlePlaying() {
 		phase = 'playing';
-		void prefetchRemainingClips();
 	}
 
 	async function playClip() {
@@ -99,7 +111,12 @@
 		}
 	}
 
-	onDestroy(() => activeRequest?.abort());
+	onMount(() => void prepareAudio());
+	onDestroy(() => {
+		activeRequest?.abort();
+		prepareRequest?.abort();
+		if (progressTimer !== undefined) window.clearInterval(progressTimer);
+	});
 </script>
 
 <svelte:head>
@@ -114,9 +131,18 @@
 	<section aria-labelledby="project-title">
 		<p class="eyebrow">Listening practice</p>
 		<h1 id="project-title">Language Identification Quiz</h1>
-			<p class="intro">Play one pinned FLEURS clip while two more enter a verified local cache.</p>
+		<p class="intro">Prepare three pinned FLEURS clips, then play the first from a verified local cache.</p>
 
 		<div class="player">
+			<div class="load-meter" data-phase={cachePhase}>
+				<progress
+					aria-label="Preparing quiz audio"
+					max="100"
+					value={loadProgress}
+				></progress>
+				<p class="cache" data-cached-clips={cachedClipCount}>{cacheMessage}</p>
+			</div>
+
 			<audio
 				bind:this={audioElement}
 				preload="none"
@@ -135,7 +161,6 @@
 			>
 				{playerView.statusMessage}
 			</p>
-			<p class="cache" data-cached-clips={cachedClipCount}>{cacheMessage}</p>
 		</div>
 
 		<p class="source" data-clip-count={AUDIO_CLIPS.length}>
@@ -206,6 +231,34 @@
 		background: #f7faf7;
 	}
 
+	.load-meter {
+		margin-bottom: 1rem;
+	}
+
+	progress {
+		display: block;
+		width: 100%;
+		height: 0.45rem;
+		overflow: hidden;
+		border: 0;
+		border-radius: 999px;
+		background: #dce7e0;
+		accent-color: #35695a;
+	}
+
+	progress::-webkit-progress-bar {
+		background: #dce7e0;
+	}
+
+	progress::-webkit-progress-value {
+		background: #35695a;
+		transition: width 120ms linear;
+	}
+
+	progress::-moz-progress-bar {
+		background: #35695a;
+	}
+
 	button {
 		min-width: 8.5rem;
 		padding: 0.75rem 1.1rem;
@@ -242,7 +295,8 @@
 		color: #9b2c2c;
 	}
 
-	.player p.cache {
+	.player .load-meter p.cache {
+		margin-top: 0.45rem;
 		color: #35695a;
 		font-size: 0.8rem;
 	}

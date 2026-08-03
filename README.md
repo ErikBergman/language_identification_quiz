@@ -1,6 +1,6 @@
 # Language Identification Quiz
 
-The current proof of concept plays one pinned FLEURS clip through a verified local server cache, then prefetches two more clips in parallel. The cache validates byte length and SHA-256 before storing audio, supports browser range requests, and persists under `.cache/audio`. Random selection, cache eviction, and quiz behavior are intentionally not included yet.
+The current proof of concept prepares three pinned FLEURS clips in parallel behind a small startup progress bar, then plays the first through a verified local server cache. The time-based progress estimate uses the measured cold-cache benchmark and scales in six-request batches. The cache validates byte length and SHA-256 before storing audio, supports browser range requests, and persists under `.cache/audio`. Random selection, cache eviction, and quiz behavior are intentionally not included yet.
 
 ## Requirements
 
