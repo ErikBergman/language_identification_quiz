@@ -9,6 +9,7 @@ import hashlib
 import json
 import sys
 import urllib.request
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -17,18 +18,18 @@ DATASET = "google/fleurs"
 SOURCE_RELEASE = "70bb2e84b976b7e960aa89f1c648e09c59f894dd"
 LANGUAGE_CONFIG = "da_dk"
 LANGUAGE_ID = "dan"
-SPLIT = "train"
+SPLIT = "test"
 SELECTION_SEED = 20_260_803
 CANDIDATE_COUNT = 20
 SAMPLE_RATE_HZ = 16_000
 MIN_DURATION_MS = 4_000
 MAX_DURATION_MS = 20_000
-SOURCE_TSV_SHA256 = "770ba4a3e6a528f6b783d3f17c9f504f1c4f85d3c391da70c36b7092474a24b1"
+SOURCE_TSV_SHA256 = "84f731c8393f1ea0bcabee26ba6a9a797ec331b8ab4144054a2722955df803b6"
 SOURCE_TSV_URL = (
     "https://huggingface.co/datasets/google/fleurs/resolve/"
     f"{SOURCE_RELEASE}/data/{LANGUAGE_CONFIG}/{SPLIT}.tsv"
 )
-DEFAULT_OUTPUT = Path("data/candidates/fleurs-da_dk-train.json")
+DEFAULT_OUTPUT = Path("data/candidates/fleurs-da_dk-test.json")
 
 
 @dataclass(frozen=True)
@@ -47,7 +48,9 @@ class SourceRow:
 
 def parse_tsv(text: str) -> list[SourceRow]:
     rows: list[SourceRow] = []
-    for line_number, fields in enumerate(csv.reader(text.splitlines(), delimiter="\t"), start=1):
+    for line_number, fields in enumerate(
+        csv.reader(text.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE), start=1
+    ):
         if len(fields) != 7:
             raise ValueError(f"line {line_number} has {len(fields)} fields; expected 7")
 
@@ -93,8 +96,15 @@ def select_candidates(
     count: int = CANDIDATE_COUNT,
     seed: int = SELECTION_SEED,
 ) -> list[SourceRow]:
+    rows = list(rows)
+    review_identity_counts = Counter(
+        (row.normalized_transcript, row.num_samples) for row in rows
+    )
     eligible = [
-        row for row in rows if MIN_DURATION_MS <= row.duration_ms <= MAX_DURATION_MS
+        row
+        for row in rows
+        if MIN_DURATION_MS <= row.duration_ms <= MAX_DURATION_MS
+        and review_identity_counts[(row.normalized_transcript, row.num_samples)] == 1
     ]
     ranked = sorted(
         eligible,
@@ -130,6 +140,7 @@ def build_output(rows: Iterable[SourceRow]) -> dict[str, object]:
                 "sourceRecordId": source_record_id,
                 "sourceSentenceId": row.row_id,
                 "sourceFilename": row.source_filename,
+                "numSamples": row.num_samples,
                 "durationMs": row.duration_ms,
                 "transcript": row.transcript,
                 "normalizedTranscript": row.normalized_transcript,

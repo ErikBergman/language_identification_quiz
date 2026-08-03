@@ -34,6 +34,14 @@ class CandidateSelectionTests(unittest.TestCase):
             ],
         )
 
+    def test_treats_quotes_as_literal_tsv_content(self):
+        text = '1\t123.wav\t"Raw text"\t"normalized text\tphones\t128000\tMALE\n'
+
+        row = selector.parse_tsv(text)[0]
+
+        self.assertEqual(row.transcript, '"Raw text"')
+        self.assertEqual(row.normalized_transcript, '"normalized text')
+
     def test_selection_is_independent_of_input_order(self):
         rows = [make_row(row_id) for row_id in range(40)]
 
@@ -69,6 +77,25 @@ class CandidateSelectionTests(unittest.TestCase):
 
         self.assertEqual(len({row.row_id for row in selected}), selector.CANDIDATE_COUNT)
 
+    def test_selection_excludes_ambiguous_review_identities(self):
+        rows = [make_row(row_id) for row_id in range(30)]
+        ambiguous = make_row(7)
+        rows.append(
+            selector.SourceRow(
+                row_id="different-sentence-id",
+                source_filename="same-metadata.wav",
+                transcript=ambiguous.transcript,
+                normalized_transcript=ambiguous.normalized_transcript,
+                num_samples=ambiguous.num_samples,
+                gender="male",
+            )
+        )
+
+        selected = selector.select_candidates(rows)
+
+        self.assertNotIn("7", {row.row_id for row in selected})
+        self.assertNotIn("different-sentence-id", {row.row_id for row in selected})
+
     def test_output_records_unavailable_speaker_identity_explicitly(self):
         document = selector.build_output([make_row(7)])
         candidate = document["candidates"][0]
@@ -94,7 +121,7 @@ class CandidateSelectionTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "data"
             / "candidates"
-            / "fleurs-da_dk-train.json"
+            / "fleurs-da_dk-test.json"
         )
         document = json.loads(output_path.read_text(encoding="utf-8"))
         candidates = document["candidates"]
@@ -106,6 +133,7 @@ class CandidateSelectionTests(unittest.TestCase):
             len(candidates),
         )
         self.assertTrue(all(candidate["speakerKey"] is None for candidate in candidates))
+        self.assertTrue(all(candidate["numSamples"] > 0 for candidate in candidates))
         self.assertEqual(document["selection"]["sourceRelease"], selector.SOURCE_RELEASE)
 
 

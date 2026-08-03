@@ -53,6 +53,7 @@ If an increment becomes difficult to review in one sitting, split it.
 6. **Research happens before release.** Guide generation is an offline editorial workflow, not a runtime API call.
 7. **Sources and caveats are part of the content.** A guide should distinguish documented linguistic facts from native-speaker observations.
 8. **Stable identifiers are mandatory.** Display names may change; internal language identity should not.
+9. **Voice identity must not reveal the language.** Pair-focused practice must vary speakers within each language and balance broad recording characteristics across the pair so users learn linguistic cues rather than memorizing who speaks which language.
 
 ## 4. Initial technology decisions
 
@@ -65,8 +66,8 @@ These are defaults, not irreversible commitments.
 | Local database | SQLite | Single portable file, reliable writes, easy inspection and migration |
 | Data preparation | Small Python scripts | Strong ecosystem for datasets, audio, CSV, and linguistic data |
 | Language taxonomy | Pinned Glottolog release | Stable Glottocodes and genealogical classification |
-| Primary audio candidate | FLEURS | Consistent read speech, 102 languages, streaming support, transcripts |
-| Audio supplement | Mozilla Common Voice | Fill coverage gaps and add speaker variation where quality allows |
+| Broad-coverage audio candidate | FLEURS | Consistent read speech, 102 languages, streaming support, transcripts; lacks an utterance-level speaker key and cannot alone guarantee pair-practice diversity |
+| Speaker-aware audio candidate | Mozilla Common Voice | Anonymous contributor keys can prevent speaker repetition and add variety where access, quality, and delivery terms allow |
 | Guide storage | Versioned JSON or YAML validated by a schema | Reviewable, static, and usable without runtime LLM calls |
 | Initial deployment | Local SvelteKit server | Minimal operational overhead |
 
@@ -112,6 +113,19 @@ Glottolog provides language classification, identifiers, and geographic informat
 "Fetch recordings" should mean the app downloads only the current selected clip, not an entire corpus. The app should use a curated manifest of approved records. Whether the audio bytes come directly from an upstream host, a proxy/cache, or later static hosting is an implementation detail behind the manifest.
 
 Never depend on unstable URLs without testing them. Preserve dataset name, release, license, record identifier, and attribution with every clip.
+
+### 5.4 Speaker diversity and pair-practice confounds
+
+In a fixed language pair, a recurring voice can become a shortcut for the answer. The target is not merely many voices in aggregate; voice identity, declared demographics, accent, source, recording conditions, and duration should be as uninformative about the language label as practical.
+
+- Select speakers before selecting clips. Random clip selection can overrepresent prolific contributors.
+- Require a stable anonymous `speakerKey` for clips approved for pair-focused practice. Never use it to determine or expose a person's identity.
+- For the first 10-clip pack, require 10 distinct speaker keys per language and at most one approved clip per speaker.
+- Start from at least 20 distinct candidate speakers per language, with no duplicate sentence.
+- Balance broad available characteristics across both sides of a pair rather than allowing one language to correlate with gender, accent, source, duration, or recording quality.
+- During a user session, do not repeat a speaker until the available speaker pool for that language has cycled.
+- Export must fail when required speaker keys are absent or duplicated.
+- Sources without trustworthy speaker grouping, including the current FLEURS metadata, may be supplementary but must not form the sole pair-focused pack.
 
 ## 6. MVP user journey
 
@@ -451,6 +465,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 **Progress (2026-08-03):** Implemented a standard-library Python selector for the Danish `da_dk` training metadata pinned to canonical `google/fleurs` release `70bb2e84b976b7e960aa89f1c648e09c59f894dd`, metadata SHA-256 `770ba4a3e6a528f6b783d3f17c9f504f1c4f85d3c391da70c36b7092474a24b1`, and selection seed `20260803`. The script downloads metadata only, verifies its checksum, derives duration from the 16 kHz sample count, filters to 4–20 seconds, ranks rows deterministically, keeps at most one recording per source sentence, and writes exactly 20 candidates with transcripts, normalized transcripts, gender, and stable source identities. The canonical TSV does not expose a stable speaker identifier, so `speakerKey` is explicitly `null` and speaker metadata is marked unavailable rather than inferred. Online and offline runs reproduced byte-for-byte output with SHA-256 `3771a77972bdc662400de3ca3ab99a7a67d693933091ec0d00f786b7a646c950`; automated checks cover parsing, bounds, deduplication, metadata, checked-in output, and deterministic serialization. No candidate was automatically accepted and no Increment 7 review workflow was added.
 
+**Correction (2026-08-03):** The candidate source moved from the training split to the pinned Danish test metadata (SHA-256 `84f731c8393f1ea0bcabee26ba6a9a797ec331b8ab4144054a2722955df803b6`) because the individual-file mirror exposes those records without downloading a multi-gigabyte archive. Selection now excludes any transcript/sample-count combination that cannot map one-to-one to a canonical record, includes exact sample counts, and produces deterministic output SHA-256 `8322fd1ddbf4bf6655039450e93ec959ed5043e6dcba647a0e683ba9809a08e2`.
+
 **Primary capability:** Produce candidate manifest entries for one language from FLEURS.
 
 **Proof of concept:** A repeatable script selects approximately 20 candidates for one target language for human review.
@@ -464,6 +480,10 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Candidate metadata includes duration, transcript, speaker information when available, and stable source identity.
 
 ### Increment 7 — Manual clip review workflow
+
+**Discovery (2026-08-03):** The prepared FLEURS clips revealed repeated voices across apparently continuous recording sessions. In pair-focused practice this lets a user memorize the person instead of distinguishing the languages. The file-based review workflow is implemented and all 20 WAVs map to pinned canonical records, but review and export are paused at 20 pending decisions because FLEURS exposes no stable per-utterance speaker key. Before approving 10 clips, run a one-language speaker-aware source experiment and enforce the diversity gates in section 5.4. Do not infer or attempt to identify real people from their voices.
+
+**Speaker-aware source experiment (2026-08-03):** Common Voice is the viable path among the Danish sources checked. Its official Scripted Speech schema exposes a hashed contributor key, and the Danish Common Voice 25 datasheet reports 300 speakers. A local selector is pinned to `cv-corpus-25.0-2026-03-09`, selects speakers before clips, emits at most one clip per contributor, hashes contributor IDs again into namespaced app-only `speakerKey` values, prevents duplicate sentences, and refuses to produce fewer than 20 candidates from 20 speakers. The review exporter now rejects 10 approvals unless all 10 speaker keys are present and distinct. Synthetic Common Voice-format fixtures prove these rules, but the real-data run remains pending because corpus download requires a user account, explicit agreement to Mozilla Data Collective terms, and an API key; the app must not accept those terms for a user. Lingua Libre had only 6 Danish speakers and no 4–20-second clips in the public check, Danish VoxPopuli lacks a suitable small transcribed speaker-keyed pack, and the inspected TTS-Danish viewer exposed only 8 speaker IDs with strong source concentration. Full evidence and links are recorded in `data/experiments/danish-speaker-variety.md`.
 
 **Primary capability:** Mark candidate clips accepted or rejected.
 
@@ -486,6 +506,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Every reviewed candidate has a decision.
 - Rejections retain a reason.
 - Exactly 10 approved clips can be exported into the quiz manifest.
+- The 10 approved clips have 10 distinct anonymous speaker keys.
+- Pair-focused export rejects missing or duplicate speaker keys.
 
 ### Increment 8 — First five-language audio pack
 
@@ -926,6 +948,7 @@ Preload at most the next selected clip after the current question is stable. Do 
 | Upstream audio URLs are slow or unstable | Increment 2 | Local proxy/cache or small hosted derivative pack, subject to license |
 | FLEURS does not match the top-100 inventory | Inventory audit after Increment 12 | Supplement with Common Voice or document replacements |
 | Read speech is too uniform | Five-language pack review | Mix in reviewed spontaneous/community recordings later |
+| Voice identity leaks the language label | Speaker-aware Danish source experiment before completing Increment 7 | Select speakers before clips, require one speaker per approved clip, balance both sides of each pair, and rotate speakers during a session |
 | Language labels hide dialect differences | Inventory schema POC | Show variety metadata and avoid unsupported broad claims |
 | Country-language mapping becomes political or huge | Sweden-only POC | Publish a narrow inclusion policy and allow reviewed overrides |
 | Guide claims are hard to verify | One-guide POC | Tighten schema, evidence labels, and editorial checklist |
@@ -981,4 +1004,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Increment 6 is complete. Begin **Increment 7 only**: use a simple file-based manual review workflow for the checked-in Danish candidate set, record every accept/reject decision and a reason for each rejection, reduce the set to 10 approved clips, and stop before multi-language review, automated audio-quality scoring, or a user-facing admin UI.
+Increment 7 remains paused at its real-data gate. After the user has personally reviewed and accepted the Common Voice terms and obtained Danish `cv-corpus-25.0-2026-03-09`, run the speaker-first selector against its `validated.tsv` and `clip_durations.tsv`. Continue only if it yields 20 candidates from 20 distinct speakers; then resolve compliant local/on-demand audio delivery and perform the existing human review down to 10 clips from 10 speakers. Stop before reviewing another language, changing the live quiz manifest, or building a user-facing admin UI.
