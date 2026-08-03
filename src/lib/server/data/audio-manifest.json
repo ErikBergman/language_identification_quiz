@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "languages": [
+    {
+      "id": "swe",
+      "name": "Swedish"
+    },
+    {
+      "id": "dan",
+      "name": "Danish"
+    }
+  ],
+  "clips": [
+    {
+      "id": "quiz-clip-001",
+      "languageId": "swe",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "sv_se_0000",
+      "sourcePath": "sv_se/sv_se_0000.wav",
+      "durationMs": 5760,
+      "byteLength": 184364,
+      "sha256": "4ce51fa5d46e06a5f5ceecf5305342c523abae26b99f829f8aab3643a0d90c10",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "quiz-clip-002",
+      "languageId": "swe",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "sv_se_0001",
+      "sourcePath": "sv_se/sv_se_0001.wav",
+      "durationMs": 12780,
+      "byteLength": 409004,
+      "sha256": "dab4b0df4f875b9ea865b630acd0872d009a7c0031c7a15bdeabe521dd283494",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "quiz-clip-003",
+      "languageId": "swe",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "sv_se_0002",
+      "sourcePath": "sv_se/sv_se_0002.wav",
+      "durationMs": 8280,
+      "byteLength": 265004,
+      "sha256": "5f34554080ae51d81fd1a634591a76579b60d2f770ca5f3bc9656d84aa21ef95",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "quiz-clip-004",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "da_dk_0001",
+      "sourcePath": "da_dk/da_dk_0001.wav",
+      "durationMs": 18240,
+      "byteLength": 583724,
+      "sha256": "266d8f430b8b379629abd87a1c4e78f5017cf2f86bacaa3c8197349786ce8611",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "quiz-clip-005",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "da_dk_0000",
+      "sourcePath": "da_dk/da_dk_0000.wav",
+      "durationMs": 5100,
+      "byteLength": 163244,
+      "sha256": "05e5e021501884b9e98fd0b74b0f040e3c1283b1079fb77c0c6745e12e1bfed6",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    }
+  ]
+}

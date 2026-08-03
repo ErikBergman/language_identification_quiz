@@ -1,24 +1,26 @@
 # Audio provenance
 
-## Increment 2b current delivery: verified three-clip cache
+## Increment 5 current delivery: validated two-language manifest
 
-The local SvelteKit server fetches three individual WAV files from the public `FluidInference/fleurs-full` file mirror, pinned to revision `1cca811bb8ea4d370345f108f00518167040282c`. The files are derived from Google FLEURS and retain its CC BY 4.0 license. Each upstream URL, byte length, and SHA-256 digest is pinned in the server manifest.
+The local SvelteKit server loads and validates `src/lib/server/data/audio-manifest.json`, then fetches five individual WAV files from the public `FluidInference/fleurs-full` file mirror pinned to revision `1cca811bb8ea4d370345f108f00518167040282c`. The files are derived from Google FLEURS and retain its CC BY 4.0 license. The checked-in manifest contains three Swedish and two Danish records with source identity, release, attribution, license, duration, byte length, and SHA-256 digest. Only language-neutral clip IDs and quiz fields are sent to the browser.
 
-| Clip ID | Mirror file | Duration | Bytes | SHA-256 |
-| --- | --- | ---: | ---: | --- |
-| `fleurs-sv-se-0000` | `sv_se_0000.wav` | 5.76 s | 184,364 | `4ce51fa5d46e06a5f5ceecf5305342c523abae26b99f829f8aab3643a0d90c10` |
-| `fleurs-sv-se-0001` | `sv_se_0001.wav` | 12.78 s | 409,004 | `dab4b0df4f875b9ea865b630acd0872d009a7c0031c7a15bdeabe521dd283494` |
-| `fleurs-sv-se-0002` | `sv_se_0002.wav` | 8.28 s | 265,004 | `5f34554080ae51d81fd1a634591a76579b60d2f770ca5f3bc9656d84aa21ef95` |
+| Clip ID | Language | Mirror file | Duration | Bytes | SHA-256 |
+| --- | --- | --- | ---: | ---: | --- |
+| `quiz-clip-001` | Swedish | `sv_se_0000.wav` | 5.76 s | 184,364 | `4ce51fa5d46e06a5f5ceecf5305342c523abae26b99f829f8aab3643a0d90c10` |
+| `quiz-clip-002` | Swedish | `sv_se_0001.wav` | 12.78 s | 409,004 | `dab4b0df4f875b9ea865b630acd0872d009a7c0031c7a15bdeabe521dd283494` |
+| `quiz-clip-003` | Swedish | `sv_se_0002.wav` | 8.28 s | 265,004 | `5f34554080ae51d81fd1a634591a76579b60d2f770ca5f3bc9656d84aa21ef95` |
+| `quiz-clip-004` | Danish | `da_dk_0001.wav` | 18.24 s | 583,724 | `266d8f430b8b379629abd87a1c4e78f5017cf2f86bacaa3c8197349786ce8611` |
+| `quiz-clip-005` | Danish | `da_dk_0000.wav` | 5.10 s | 163,244 | `05e5e021501884b9e98fd0b74b0f040e3c1283b1079fb77c0c6745e12e1bfed6` |
 
-The first browser request downloads and atomically stores a verified file under `.cache/audio`. Later requests are disk hits. The player starts with clip 1 and prefetches clips 2 and 3 concurrently after playback begins. The local endpoint supports byte ranges and reports `x-audio-cache: miss`, `shared`, or `hit` for diagnostics.
+The first request downloads and atomically stores a verified file under `.cache/audio`. Later server requests are disk hits. The app prepares all five clips concurrently and serves each through a language-neutral local endpoint. Public IDs are never reassigned to different source records. The endpoint supports byte ranges, disables browser caching to prevent stale audio/metadata mismatches, and reports `x-audio-cache: miss`, `shared`, or `hit` for diagnostics.
 
-The transcripts are retained for review but are not included in the browser manifest or UI:
+The available Swedish transcripts are retained for review but are not included in the browser data or UI. Danish transcripts have not been added during this contract proof:
 
 - `sv_se_0000`: Månens yta utgörs av stenar och stoft. Månens yttre lager kallas skorpan.
 - `sv_se_0001`: Många tyska bakverk har också mandlar, hasselnötter och andra nötter. Populära kakor passar ofta särskilt bra med en kopp starkt kaffe.
 - `sv_se_0002`: Enligt guvernörsstaben var nitton av de skadade poliser.
 
-Cold verification on 2026-08-02 measured 2.19 seconds for clip 1. The next identical range request was served from disk in 8 ms. Concurrent cold requests for clips 2 and 3 completed in 1.27 and 1.36 seconds, giving approximately 1.36 seconds of combined wall time.
+The earlier Increment 2b cache benchmark on 2026-08-02 measured 2.19 seconds for the first Swedish clip. The next identical range request was served from disk in 8 ms. Concurrent cold requests for the then-current second and third Swedish clips completed in 1.27 and 1.36 seconds, giving approximately 1.36 seconds of combined wall time. Those timings remain the basis of the startup estimate; they are historical rather than a fresh benchmark of the four-clip pack.
 
 ## Increment 2 direct Dataset Viewer delivery (superseded)
 

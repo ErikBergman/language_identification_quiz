@@ -10,7 +10,7 @@ import type { AudioSource } from './audio-sources';
 
 const audioBytes = new TextEncoder().encode('known audio bytes');
 const source: AudioSource = {
-	id: 'fleurs-sv-se-0000',
+	id: 'quiz-clip-001',
 	upstreamUrl: 'https://example.test/audio.wav',
 	byteLength: audioBytes.byteLength,
 	sha256: createHash('sha256').update(audioBytes).digest('hex')

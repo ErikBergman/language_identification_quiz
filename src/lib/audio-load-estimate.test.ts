@@ -6,6 +6,7 @@ describe('audio loading estimate', () => {
 	it('uses one measured cold-load window for up to six concurrent clips', () => {
 		expect(estimateAudioLoadMs(1)).toBe(2_200);
 		expect(estimateAudioLoadMs(3)).toBe(2_200);
+		expect(estimateAudioLoadMs(4)).toBe(2_200);
 		expect(estimateAudioLoadMs(6)).toBe(2_200);
 	});
 

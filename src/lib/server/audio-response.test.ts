@@ -14,6 +14,7 @@ describe('audio range responses', () => {
 
 		expect(response.status).toBe(206);
 		expect(response.headers.get('content-range')).toBe('bytes 1-3/5');
+		expect(response.headers.get('cache-control')).toBe('private, no-store');
 		expect(response.headers.get('x-audio-cache')).toBe('hit');
 		expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
 	});

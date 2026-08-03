@@ -398,6 +398,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 3 — Static two-language question
 
+**Progress (2026-08-03):** Implemented one hard-coded Swedish-or-Norwegian question around the first prepared clip. The answer form uses native radio controls and a submit button, accepts one submission, focuses deterministic correct/incorrect feedback, and locks afterward. Public audio endpoints now use language-neutral clip IDs so the requested filename does not reveal the answer; pinned FLEURS source identity and transcripts remain documented outside the quiz UI. Playback, both feedback paths, focus behavior, locked controls, console state, type checking, tests, and the production build were verified; no Increment 4 question advancement was added.
+
 **Primary capability:** Answer one hard-coded two-option question.
 
 **Proof of concept:** Play one clip, choose Swedish or Norwegian, and see correct/incorrect feedback.
@@ -411,6 +413,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Feedback is deterministic and accessible by keyboard.
 
 ### Increment 4 — Advance through a fixed question list
+
+**Progress (2026-08-03):** Implemented a fixed three-question sequence that uses each prepared clip once in order. Advancing pauses and clears the previous audio, resets the selected answer and feedback, focuses the next play button, and exposes the next clip only when played. A submitted answer is required before advancing, so a deliberate double-click cannot skip a question. The third submitted answer shows an explicit completion state without a next button. All three clip endpoints, correct and incorrect feedback, state reset, double-click protection, final behavior, console state, type checking, tests, and the production build were verified; no Increment 5 manifest contract was added.
 
 **Primary capability:** Move from a completed question to the next question.
 
@@ -426,6 +430,10 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 5 — Audio manifest contract
 
+**Progress (2026-08-03):** Implemented a checked-in, server-only JSON manifest with two Swedish and two Danish FLEURS clips. Runtime validation requires language and clip identity, a pinned source release, safe source path, duration, byte length, SHA-256, license, and attribution; it rejects duplicate IDs, unknown language references, and missing required fields. Server delivery and quiz question creation now derive from the validated manifest, while the browser receives only neutral clip IDs and the fields needed for the quiz. The pinned mirror contains Danish but not Norwegian, so Danish is the second language for this contract proof; both Danish records were downloaded and their format, duration, byte length, and checksum were verified before inclusion. All four endpoints and answer mappings, the server-only bundle boundary, console state, type checking, tests, and the production build were verified; no Increment 6 selection script was added.
+
+**Correction (2026-08-03):** The first Increment 5 manifest revision accidentally rebound the already-issued `quiz-clip-002` and `quiz-clip-003` IDs to different source records. That violated the stable-ID rule and could pair browser-cached audio with new labels. The original Swedish bindings for clips 1–3 are restored, the Danish records now use new IDs 4 and 5, an explicit regression test locks every issued ID to its source record, and audio responses use `private, no-store` so the server's verified disk cache remains authoritative. The current proof pack therefore contains three Swedish and two Danish clips.
+
 **Primary capability:** Load quiz clips from a validated manifest.
 
 **Proof of concept:** Represent two languages and two clips per language in a checked-in manifest.
@@ -440,6 +448,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Quiz code no longer contains hard-coded clip metadata.
 
 ### Increment 6 — FLEURS selection script for one language
+
+**Progress (2026-08-03):** Implemented a standard-library Python selector for the Danish `da_dk` training metadata pinned to canonical `google/fleurs` release `70bb2e84b976b7e960aa89f1c648e09c59f894dd`, metadata SHA-256 `770ba4a3e6a528f6b783d3f17c9f504f1c4f85d3c391da70c36b7092474a24b1`, and selection seed `20260803`. The script downloads metadata only, verifies its checksum, derives duration from the 16 kHz sample count, filters to 4–20 seconds, ranks rows deterministically, keeps at most one recording per source sentence, and writes exactly 20 candidates with transcripts, normalized transcripts, gender, and stable source identities. The canonical TSV does not expose a stable speaker identifier, so `speakerKey` is explicitly `null` and speaker metadata is marked unavailable rather than inferred. Online and offline runs reproduced byte-for-byte output with SHA-256 `3771a77972bdc662400de3ca3ab99a7a67d693933091ec0d00f786b7a646c950`; automated checks cover parsing, bounds, deduplication, metadata, checked-in output, and deterministic serialization. No candidate was automatically accepted and no Increment 7 review workflow was added.
 
 **Primary capability:** Produce candidate manifest entries for one language from FLEURS.
 
@@ -971,4 +981,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Increment 2c is complete. Begin **Increment 3 only**: add one hard-coded Swedish-or-Norwegian question around the existing prepared clip, show deterministic accessible feedback, verify it, and stop before adding question advancement or statistics.
+Increment 6 is complete. Begin **Increment 7 only**: use a simple file-based manual review workflow for the checked-in Danish candidate set, record every accept/reject decision and a reason for each rejection, reduce the set to 10 approved clips, and stop before multi-language review, automated audio-quality scoring, or a user-facing admin UI.

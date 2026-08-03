@@ -42,7 +42,7 @@ export function createAudioResponse(
 ): Response {
 	const headers = new Headers({
 		'accept-ranges': 'bytes',
-		'cache-control': 'private, max-age=3600',
+		'cache-control': 'private, no-store',
 		'content-type': 'audio/wav',
 		'x-audio-cache': cacheStatus
 	});

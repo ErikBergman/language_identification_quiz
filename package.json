@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run && python3 -m unittest discover -s scripts -p 'test_*.py'"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "7.0.1",
