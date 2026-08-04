@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "candidateFile": "data/candidates/fleurs-da_dk-test.json",
   "candidateFileSha256": "845b47054c17d2c5e325fe94e8bf0b06ae97d60d11d2099fabc5fbdfa855a3c2",
-  "reviewer": null,
-  "reviewedAt": null,
+  "reviewer": "Erik",
+  "reviewedAt": "2026-08-04",
   "allowedRejectionReasons": [
     "clipped-or-corrupt-audio",
     "excessive-silence-or-noise",
@@ -24,9 +24,9 @@
         "byteLength": 464684,
         "sha256": "15db22b433b9b35bd31f428d8927c24bf7a2ad54d162dd51ebdc0db3224277e9"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve. Not selected because it contains 128 full-scale samples and the final pack can use less saturated clips from this speaker group."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-11586158018602318724",
@@ -37,7 +37,7 @@
         "byteLength": 372524,
         "sha256": "9c2474f456817c193590387d7274e46f387af9b524b105c699052c938e8788b2"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -50,7 +50,7 @@
         "byteLength": 422444,
         "sha256": "15765f2b4864aa4b65622f00a8c04cd086a5f16057d2b051da5c084df977c077"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -63,7 +63,7 @@
         "byteLength": 226604,
         "sha256": "5be20e7ae30da742f0b3cd34175a095e9495f95997ede21d1f25a8fa1b6721da"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -76,9 +76,9 @@
         "byteLength": 203564,
         "sha256": "ce7f7bd65b15d7bbb0a32371996a3e664c54f6f510613deb9b05a3b3aae061ff"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
-      "notes": null
+      "notes": "Accepted by reviewer. Quieter than the other two clips in its review batch: measured mean -38.9 dBFS versus -19.7 and -27.4 dBFS. This repeats the current speaker-group pattern and should be reconsidered during loudness normalization or cross-language recording-condition balancing."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-258776887528490951",
@@ -89,9 +89,9 @@
         "byteLength": 422444,
         "sha256": "e3a53211e9578bafc6567cb97ac021bd927ec0e8a5a89121056d9cb8d7e673a8"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve to keep the final speaker-2 subset at four clips with tighter measured levels."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-744641347469249135",
@@ -102,9 +102,9 @@
         "byteLength": 251564,
         "sha256": "911ef40de3f3124fdf4072b92e339b222df65106922d8b4c54df651fba9e8ff0"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve. Not selected because it contains 62 full-scale samples and the final speaker balance is satisfied without it."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-5820769982182315066",
@@ -115,9 +115,9 @@
         "byteLength": 243884,
         "sha256": "ea57ac1186f1a563e0e287471eea4f34eb00822a23a51dc285aeb141a296ce6c"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve. Its -35.7 dBFS mean is an outlier within the otherwise quieter speaker-1 recordings."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-1487690424151693863",
@@ -128,9 +128,9 @@
         "byteLength": 495404,
         "sha256": "461eea0f8d939c831d00016749d20871e28baa78c34834f428119a3333e42749"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve because of the speaker-2 quota and its longer 15.48-second duration."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-990621421105547780",
@@ -141,7 +141,7 @@
         "byteLength": 282284,
         "sha256": "534c39dc06b7cd2de81a001be9fc662379bf86eaf69959d6e37c80d41e320ba3"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -154,9 +154,9 @@
         "byteLength": 618284,
         "sha256": "90bbe5d316289f2bf519f24feed73f4fd76b0b4c8a8139624a90374c9ce4f3f9"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve because of the speaker-1 quota and its near-limit 19.32-second duration."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-1213083239860266269",
@@ -167,7 +167,7 @@
         "byteLength": 464684,
         "sha256": "75410fb3b3efa7c00206af41d5f36ca20bcc29078833fafcffc5cbd388eb729c"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -180,9 +180,9 @@
         "byteLength": 205484,
         "sha256": "62a6f557ce2c397c5cf99cbed1eb9a06dab652e032c7205dbb097f22321d29ef"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve. Not selected because it contains 113 full-scale samples."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-14713311937288361621",
@@ -193,9 +193,9 @@
         "byteLength": 270764,
         "sha256": "e9f674246efe13ae69dcafac7f0643efc56f067591e4f4497c3ba1640c372c7b"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve. At -43.0 dBFS mean it is the quietest candidate in the pool."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-8825639604970004438",
@@ -206,7 +206,7 @@
         "byteLength": 265004,
         "sha256": "6b310d31f7be0612a6f32197394c6014579cd3ea672203ffa6e78527e4d90be2"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -219,9 +219,9 @@
         "byteLength": 428204,
         "sha256": "c5217c45b5f263ea7330056c02c424f6b821f4ace44df825772aae970015b160"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve. Not selected because it contains 313 full-scale samples, the highest count in the pool."
     },
     {
       "candidateId": "candidate-fleurs-da_dk-test-17669713661709033944",
@@ -232,7 +232,7 @@
         "byteLength": 249644,
         "sha256": "0a70286b1dcd36036de1a52ae01b81f488139615436f5db539df46b5478039fd"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -245,7 +245,7 @@
         "byteLength": 437804,
         "sha256": "7ad8d0c18051c031c6957d914fc21f2575baf321f330d28d3aba78bfb547e10c"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -258,7 +258,7 @@
         "byteLength": 215084,
         "sha256": "8325dfe0f83feac58f7e35139ffc128143ab3d7a12f96fa38d940d6be9041228"
       },
-      "decision": "pending",
+      "decision": "accepted",
       "rejectReason": null,
       "notes": null
     },
@@ -271,9 +271,9 @@
         "byteLength": 270764,
         "sha256": "a67752e92d7952c94bdba17429e63ba2f8e842d047646ba390cae9b3218dd807"
       },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
+      "decision": "rejected",
+      "rejectReason": "duplicate-sentence-or-speaker-overrepresentation",
+      "notes": "Passed human quality review; retained as a reserve to keep the final speaker-1 subset at three clips with tighter measured levels."
     }
   ]
 }

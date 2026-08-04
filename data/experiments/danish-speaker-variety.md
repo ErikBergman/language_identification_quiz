@@ -14,6 +14,8 @@ At pinned SIB-FLEURS revision `cca3194c3b179faec8b67a05d1a8d4ab47390e7a`, the Da
 
 The implemented selector now chooses 20 clips only from the mapped subset, distributes them `7/6/7` across the three speakers, and namespaces keys such as `fleurs:da_dk:2`. The 10 approved clips must represent all three speakers, with no speaker supplying more than 4 clips. A balanced five-question sample for Danish should target `2/2/1`, avoid consecutive use of one speaker, and rotate which speaker receives the second clip across sessions.
 
+Human review completed on 2026-08-04. All 20 candidates passed quality review, and the final 10 use a `3/4/3` distribution. The review also found a stable speaker-correlated loudness pattern: approximately -18.4, -29.5, and -39.6 dBFS mean level for groups 3, 2, and 1. The selected original WAVs remain offline pending a separate normalization and listening experiment.
+
 SIB-FLEURS is licensed CC BY-SA 4.0. Any checked-in mapping derivative must pin the revision and retain attribution. The mapping must never be used to identify a contributor, and numeric IDs must be treated as local to the source and language.
 
 Common Voice remains a useful expansion path rather than a blocking dependency. Its Scripted Speech TSV includes a `client_id`, described upstream as a hashed contributor UUID, and the Danish Common Voice 25 datasheet reports 300 speakers.

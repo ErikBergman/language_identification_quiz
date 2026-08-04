@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "languages": [
+    {
+      "id": "dan",
+      "name": "Danish"
+    }
+  ],
+  "clips": [
+    {
+      "id": "approved-fleurs-da_dk-test-11586158018602318724",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "11586158018602318724",
+      "sourcePath": "da_dk/da_dk_0080.wav",
+      "durationMs": 11640,
+      "speakerKey": "fleurs:da_dk:1",
+      "byteLength": 372524,
+      "sha256": "9c2474f456817c193590387d7274e46f387af9b524b105c699052c938e8788b2",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-15207118604281425113",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "15207118604281425113",
+      "sourcePath": "da_dk/da_dk_0283.wav",
+      "durationMs": 13200,
+      "speakerKey": "fleurs:da_dk:2",
+      "byteLength": 422444,
+      "sha256": "15765f2b4864aa4b65622f00a8c04cd086a5f16057d2b051da5c084df977c077",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-10687961773464947357",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "10687961773464947357",
+      "sourcePath": "da_dk/da_dk_0036.wav",
+      "durationMs": 7080,
+      "speakerKey": "fleurs:da_dk:3",
+      "byteLength": 226604,
+      "sha256": "5be20e7ae30da742f0b3cd34175a095e9495f95997ede21d1f25a8fa1b6721da",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-17871318675191626915",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "17871318675191626915",
+      "sourcePath": "da_dk/da_dk_0450.wav",
+      "durationMs": 6360,
+      "speakerKey": "fleurs:da_dk:1",
+      "byteLength": 203564,
+      "sha256": "ce7f7bd65b15d7bbb0a32371996a3e664c54f6f510613deb9b05a3b3aae061ff",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-990621421105547780",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "990621421105547780",
+      "sourcePath": "da_dk/da_dk_0924.wav",
+      "durationMs": 8820,
+      "speakerKey": "fleurs:da_dk:3",
+      "byteLength": 282284,
+      "sha256": "534c39dc06b7cd2de81a001be9fc662379bf86eaf69959d6e37c80d41e320ba3",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-1213083239860266269",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "1213083239860266269",
+      "sourcePath": "da_dk/da_dk_0117.wav",
+      "durationMs": 14520,
+      "speakerKey": "fleurs:da_dk:2",
+      "byteLength": 464684,
+      "sha256": "75410fb3b3efa7c00206af41d5f36ca20bcc29078833fafcffc5cbd388eb729c",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-8825639604970004438",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "8825639604970004438",
+      "sourcePath": "da_dk/da_dk_0861.wav",
+      "durationMs": 8280,
+      "speakerKey": "fleurs:da_dk:2",
+      "byteLength": 265004,
+      "sha256": "6b310d31f7be0612a6f32197394c6014579cd3ea672203ffa6e78527e4d90be2",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-17669713661709033944",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "17669713661709033944",
+      "sourcePath": "da_dk/da_dk_0432.wav",
+      "durationMs": 7800,
+      "speakerKey": "fleurs:da_dk:1",
+      "byteLength": 249644,
+      "sha256": "0a70286b1dcd36036de1a52ae01b81f488139615436f5db539df46b5478039fd",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-17350681116792136709",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "17350681116792136709",
+      "sourcePath": "da_dk/da_dk_0414.wav",
+      "durationMs": 13680,
+      "speakerKey": "fleurs:da_dk:2",
+      "byteLength": 437804,
+      "sha256": "7ad8d0c18051c031c6957d914fc21f2575baf321f330d28d3aba78bfb547e10c",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    },
+    {
+      "id": "approved-fleurs-da_dk-test-13034773204030465207",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "13034773204030465207",
+      "sourcePath": "da_dk/da_dk_0170.wav",
+      "durationMs": 6720,
+      "speakerKey": "fleurs:da_dk:3",
+      "byteLength": 215084,
+      "sha256": "8325dfe0f83feac58f7e35139ffc128143ab3d7a12f96fa38d940d6be9041228",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference."
+    }
+  ]
+}

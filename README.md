@@ -78,3 +78,5 @@ python3 scripts/review_fleurs_candidates.py export
 ```
 
 The validator retains every rejection reason and writes a quiz-manifest-compatible fragment to `data/approved/fleurs-da_dk-test.manifest.json`. The workflow does not modify the live quiz manifest automatically.
+
+The first Danish review completed on 2026-08-04. All 20 candidates passed human quality review; 10 were retained in the fixed pack with a `3/4/3` anonymous-speaker distribution and the rest remain documented reserves. The approved fragment still references original, unnormalized WAVs. Review measurements found a stable speaker-correlated level difference of roughly 21 dB, so the fragment is blocked from live use until the planned offline normalization and listening re-check are complete.

@@ -140,6 +140,23 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.assertEqual(len(speaker_counts), review.MIN_APPROVED_SPEAKERS)
         self.assertLessEqual(max(speaker_counts.values()), review.MAX_APPROVED_CLIPS_PER_SPEAKER)
 
+    def test_checked_in_completed_review_matches_approved_fragment(self):
+        repository = Path(__file__).resolve().parents[1]
+        candidate_path = repository / review.CANDIDATE_PATH
+        review_path = repository / review.REVIEW_PATH
+        approved_path = repository / review.EXPORT_PATH
+
+        candidates = review.read_json(candidate_path)
+        review_document = review.read_json(review_path)
+        accepted, decisions = review.validate_review(
+            candidates, review_document, review.sha256_file(candidate_path)
+        )
+
+        self.assertEqual(
+            review.build_manifest_export(accepted, decisions),
+            review.read_json(approved_path),
+        )
+
     def test_records_reviewer_and_iso_review_date(self):
         with tempfile.TemporaryDirectory() as directory:
             review_path = Path(directory) / "review.json"
