@@ -54,6 +54,8 @@ If an increment becomes difficult to review in one sitting, split it.
 7. **Sources and caveats are part of the content.** A guide should distinguish documented linguistic facts from native-speaker observations.
 8. **Stable identifiers are mandatory.** Display names may change; internal language identity should not.
 9. **Voice identity must not reveal the language.** Pair-focused practice must vary speakers within each language and balance broad recording characteristics across the pair so users learn linguistic cues rather than memorizing who speaks which language.
+10. **Automate routine audio qualification.** Trust the labels in pinned source datasets, apply reproducible integrity and acoustic checks to every selected clip, and direct human attention only to flagged distributions or outliers instead of approving clips one by one.
+11. **Users can report exceptions.** A broken, silent, mislabeled, or badly leveled clip that passes automation must be easy to report and exclude from subsequent local selection.
 
 ## 4. Initial technology decisions
 
@@ -112,22 +114,26 @@ Glottolog provides language classification, identifiers, and geographic informat
 
 ### 5.3 Audio delivery
 
-"Fetch recordings" should mean the app downloads only the current selected clip, not an entire corpus. The app should use a curated manifest of approved records. Whether the audio bytes come directly from an upstream host, a proxy/cache, or later static hosting is an implementation detail behind the manifest.
+"Fetch recordings" should mean the app downloads only the current selected clip, not an entire corpus. The app should use a deterministic manifest of automatically qualified records from a pinned, trusted dataset. Whether the audio bytes come directly from an upstream host, a proxy/cache, or later static hosting is an implementation detail behind the manifest.
 
 Never depend on unstable URLs without testing them. Preserve dataset name, release, license, record identifier, and attribution with every clip.
+
+Routine qualification must verify download integrity, successful decoding, duration bounds, silence and clipping indicators, speaker-diversity gates, duplicate protection, integrated loudness, and true peak. Persist the measurements and qualification rules with the generated manifest so selection can be reproduced. Source labels are accepted as given; the pipeline does not require a person to confirm the language of each clip.
+
+Evaluate loudness and related metrics both per clip and as distributions grouped by dataset release, locale, split, and available speaker/source keys. Human listening is reserved for statistically extreme tails or a subgroup whose distribution is systematically abnormal. The qualification experiment must define robust flagging rules before scaling; it must not silently turn one Danish level profile into a universal threshold.
 
 ### 5.4 Speaker diversity and pair-practice confounds
 
 In a fixed language pair, a recurring voice can become a shortcut for the answer. The target is not merely many voices in aggregate; voice identity, declared demographics, accent, source, recording conditions, and duration should be as uninformative about the language label as practical.
 
 - Select speakers before selecting clips. Random clip selection can overrepresent prolific contributors.
-- Require a stable anonymous `speakerKey` for clips approved for pair-focused practice. Never use it to determine or expose a person's identity.
-- For each 10-clip language pack, require at least 3 distinct speaker keys and allow no speaker to supply more than 4 approved clips.
+- Require a stable anonymous `speakerKey` for clips selected for pair-focused practice. Never use it to determine or expose a person's identity.
+- For each 10-clip language pack, require at least 3 distinct speaker keys and allow no speaker to supply more than 4 selected clips.
 - Start from at least 20 mapped candidate clips spanning at least 3 speakers, with a near-even speaker distribution and no duplicate sentence.
 - Balance broad available characteristics across both sides of a pair rather than allowing one language to correlate with gender, accent, source, duration, or recording quality.
 - In a balanced 10-question pair session with 5 questions per language, use all 3 speakers where available and target a `2/2/1` distribution for each language.
 - Do not place the same speaker in consecutive questions, and do not reuse a speaker until the available speaker pool for that language has cycled.
-- Export must fail when required speaker keys are absent, fewer than 3 speakers are represented, or one speaker exceeds the 4-of-10 cap.
+- Automated export must fail when required speaker keys are absent, fewer than 3 speakers are represented, one speaker exceeds the 4-of-10 cap, or any selected clip fails qualification.
 - Namespace anonymous keys by source and language, for example `fleurs:da_dk:2`; never assume that the same numeric ID denotes the same person across languages or datasets.
 - A partial mapping is acceptable only when selection is restricted to mapped clips and the mapped subset is large enough to satisfy these gates. Unknown-speaker clips cannot count toward pair-practice diversity.
 
@@ -136,8 +142,9 @@ In a fixed language pair, a recurring voice can become a shortcut for the answer
 The complete journey is a destination, not one implementation increment:
 
 1. The user chooses an eligible-language scope.
-2. The app chooses a language and an approved clip.
+2. The app chooses a language and a qualified clip that has not been locally reported.
 3. The app downloads and plays the clip without revealing its transcript.
+   - If the audio is broken or unsuitable, the user can report it and continue without answering.
 4. The user answers by multiple choice or searchable language list.
 5. The app marks the answer and records the attempt.
 6. The app presents the best available teaching material:
@@ -191,14 +198,32 @@ Notes:
   "transcript": "stored for review but hidden during quiz",
   "license": "CC-BY-4.0",
   "attribution": "required attribution text",
-  "quality": {
-    "reviewed": true,
-    "speechClear": true,
-    "languageConfirmed": true,
-    "rejectReason": null
+  "qualification": {
+    "rulesVersion": "audio-qualification-v1",
+    "decodePassed": true,
+    "durationPassed": true,
+    "silencePassed": true,
+    "clippingPassed": true,
+    "integratedLufs": -23.1,
+    "truePeakDbtp": -1.4,
+    "outlierFlags": []
   }
 }
 ```
+
+### Audio report
+
+```json
+{
+  "id": "generated-id",
+  "occurredAt": "2026-08-04T12:00:00Z",
+  "clipId": "fleurs-sv-se-validation-123",
+  "category": "broken | silent | too-quiet | too-loud | wrong-audio | other",
+  "note": "optional local note"
+}
+```
+
+A report is local product feedback, not proof that the upstream dataset is wrong. Once reported, a clip is quarantined from future local selection until the report is cleared or the pack is replaced. The MVP sends no report or audio to a remote service.
 
 ### Attempt
 
@@ -483,7 +508,7 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Re-running with the same inputs is reproducible.
 - Candidate metadata includes duration, transcript, speaker information when available, and stable source identity.
 
-### Increment 7 — Manual clip review workflow
+### Increment 7 — One-time Danish review calibration (completed)
 
 **Original blocker (2026-08-03, superseded below):** The prepared FLEURS clips revealed repeated voices across apparently continuous recording sessions. In pair-focused practice this lets a user memorize the person instead of distinguishing the languages. The file-based review workflow was paused at 20 pending decisions because the canonical FLEURS TSV exposes no stable per-utterance speaker key. The resulting source experiment is recorded below. Do not infer or attempt to identify real people from their voices.
 
@@ -495,13 +520,15 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 **Human review and pack selection (2026-08-04):** The reviewer listened to all 20 prepared Danish candidates and found every clip acceptable for language and speech quality. Ten were retained as quality-approved reserves rather than discarded. The final exported fragment contains exactly 10 clips with a `3/4/3` speaker distribution. Selection preferred tighter within-speaker levels, shorter useful durations, and fewer samples at digital full scale while satisfying the diversity cap. Reviewer identity, ISO review date, every decision, reserve rationale, and audio integrity metadata are recorded. The fragment remains offline and has not changed the live quiz manifest.
 
-**Loudness discovery (2026-08-04):** Repeated reviewer observations exposed a strong recording-level confound. Simple full-file `volumedetect` measurements averaged approximately -18.4 dBFS for Danish speaker group 3, -29.5 dBFS for group 2, and -39.6 dBFS for group 1. The roughly 21 dB separation between groups 3 and 1 was stable across the pool; several group-3 candidates also reached digital full scale. This does not invalidate the anonymous grouping, but it means raw volume can reinforce speaker identity and potentially leak the language label in pair practice. The exported fragment therefore cannot enter the live quiz until an offline normalization experiment defines a reproducible loudness target, a true-peak ceiling, derived-file provenance, checksum updates, and a listening re-check. Original source audio must remain unchanged.
+**Loudness discovery (2026-08-04):** Repeated reviewer observations exposed a strong recording-level confound. Simple full-file `volumedetect` measurements averaged approximately -18.4 dBFS for Danish speaker group 3, -29.5 dBFS for group 2, and -39.6 dBFS for group 1. The roughly 21 dB separation between groups 3 and 1 was stable across the pool; several group-3 candidates also reached digital full scale. This does not invalidate the anonymous grouping, but it means raw volume can reinforce speaker identity and potentially leak the language label in pair practice. Original source audio must remain unchanged.
+
+**Policy change (2026-08-04):** This review is a one-time calibration exercise, not the production workflow for later languages. Future packs trust the labels in their pinned datasets and are accepted through automated integrity, diversity, and acoustic qualification. There is no routine clip-by-clip human approval. Humans may inspect a small flagged tail or an entire source/speaker subgroup when its volume distribution is extreme. Failures that escape automation are handled through the local audio-reporting workflow. The historical review command and decisions remain reproducible evidence for designing and testing the automated rules.
 
 **Primary capability:** Mark candidate clips accepted or rejected.
 
 **Proof of concept:** Review one language down to 10 approved clips using a simple file-based workflow or minimal internal page.
 
-**Non-goals:** Reviewing multiple languages, automated audio-quality scoring, user-facing admin UI.
+**Non-goals:** Reviewing multiple languages, using this manual process as a scaling requirement, user-facing admin UI.
 
 **Suggested rejection reasons:**
 
@@ -521,9 +548,41 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - The 10 approved clips span at least 3 anonymous speaker keys, with no speaker represented more than 4 times.
 - Pair-focused export rejects missing speaker keys, fewer than 3 represented speakers, or speaker overrepresentation.
 
+### Increment 7a — Automated Danish audio qualification
+
+**Primary capability:** Automatically qualify an entire Danish candidate pool and identify its acoustic extremes.
+
+**Proof of concept:** Produce a machine-readable report for every mapped Danish candidate covering integrity, decoding, duration, silence, clipping, integrated loudness, true peak, diversity, and robust outlier flags.
+
+**Non-goals:** Another language, individual human approval, changing the live manifest, choosing universal loudness thresholds from Danish alone.
+
+**Acceptance checks:**
+
+- Re-running with the same audio, tool versions, and rules produces the same measurements and decisions.
+- Ordinary clips qualify without a person listening to them.
+- The report identifies extreme clips and any anomalous speaker/source subgroup for optional targeted listening.
+- Any derived normalization preserves original audio and records its recipe, provenance, byte length, and checksum.
+- Export fails on corrupt audio, failed rules, missing provenance, or speaker-diversity violations.
+
+### Increment 7b — Local audio reporting
+
+**Primary capability:** Report the current clip as unusable and continue the quiz.
+
+**Proof of concept:** A report action offers broken, silent, too quiet, too loud, wrong audio, and other categories, then advances without scoring an answer.
+
+**Non-goals:** Remote telemetry, a moderation dashboard, changing the upstream dataset, automatic global deletion.
+
+**Acceptance checks:**
+
+- The report records the stable clip ID, category, timestamp, and optional note without exposing the transcript.
+- The reported question does not create a scored attempt.
+- The clip is quarantined from subsequent selection for the current local installation.
+- The user receives confirmation and can continue immediately.
+- No report, note, or audio leaves the computer.
+
 ### Increment 8 — First five-language audio pack
 
-**Primary capability:** Quiz across five languages using curated remote clips.
+**Primary capability:** Quiz across five languages using automatically qualified remote clips.
 
 **Proof of concept:** Choose one useful contrast cluster, such as Swedish, Danish, Norwegian, German, and Dutch.
 
@@ -531,7 +590,9 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 **Acceptance checks:**
 
-- Each language has multiple approved clips.
+- Each language has multiple qualified clips selected from pinned source data without individual human approval.
+- Qualification records decode, duration, silence, clipping, integrated-loudness, true-peak, and speaker-diversity results for every selected clip.
+- Robust per-source and per-speaker volume distributions identify extreme clips or subgroups for optional human review.
 - No clip repeats until the small pool has been cycled, unless unavoidable.
 - Network errors do not corrupt quiz state.
 
@@ -563,6 +624,7 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Schema creation and migration are repeatable.
 - Interrupted or duplicate submissions do not create corrupt state.
 - The user can inspect or export their own data through a documented developer procedure.
+- Audio reports and local clip quarantines survive an app restart.
 
 ### Increment 11 — Basic performance summary
 
@@ -815,7 +877,7 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 **Primary capability:** Operate the complete researched workflow across 10 languages.
 
-**Proof of concept:** Ten languages, 10 approved clips each, scopes relevant to them, stored progress, general guides, selected contrast groups, and adaptation.
+**Proof of concept:** Ten languages, 10 automatically qualified clips each, scopes relevant to them, stored progress, general guides, selected contrast groups, and adaptation.
 
 This is an integration milestone rather than permission to build missing major features together. It may begin only after the required individual increments exist.
 
@@ -905,13 +967,15 @@ Add only after the relevant behavior exists:
 
 ### Manual editorial QA
 
-Automated tests cannot confirm that a recording is pleasant, correctly labeled, or pedagogically useful. Audio and guide content require human review.
+Pinned source datasets are trusted for clip labels. Routine clips do not require individual human approval: automated qualification checks integrity and acoustic measurements, then flags statistically extreme clips or source/speaker subgroups for targeted listening. User reports provide the fallback for defects that escape the pipeline. Educational guides still require human editorial review because their claims and examples cannot be validated by audio integrity checks.
 
 ## 11. Observability for a local app
 
 Keep debugging transparent and privacy-preserving.
 
 - Log clip ID, source, fetch duration, and failure category; do not log audio bytes.
+- Store local audio reports with clip ID, category, timestamp, and optional note; do not send them remotely.
+- Expose aggregate qualification metrics and outlier flags by pinned source, locale, split, and speaker/source key in a developer report.
 - Provide an opt-in developer view of question selection and scheduler weights.
 - Record content and data schema versions with attempts where migrations may affect interpretation.
 - Make the SQLite path and reset/export procedures explicit.
@@ -961,6 +1025,8 @@ Preload at most the next selected clip after the current question is stable. Do 
 | FLEURS does not match the top-100 inventory | Inventory audit after Increment 12 | Supplement with Common Voice or document replacements |
 | Read speech is too uniform | Five-language pack review | Mix in reviewed spontaneous/community recordings later |
 | Voice identity leaks the language label | Speaker-aware Danish source experiment before completing Increment 7 | Select only speaker-mapped clips, require at least 3 speakers with a 4-of-10 cap, balance both sides of each pair, and rotate speakers during a session |
+| Volume or recording conditions leak speaker/language identity | Automated qualification proof before Increment 8 | Measure loudness and true peak, compare robust distributions by source/speaker subgroup, normalize reproducibly where needed, and inspect only flagged tails or anomalous subgroups |
+| A broken or unsuitable clip passes automation | Increment 7b | Let the user report and locally quarantine the clip, then retain the stable clip ID for later pack maintenance |
 | Language labels hide dialect differences | Inventory schema POC | Show variety metadata and avoid unsupported broad claims |
 | Country-language mapping becomes political or huge | Sweden-only POC | Publish a narrow inclusion policy and allow reviewed overrides |
 | Guide claims are hard to verify | One-guide POC | Tighten schema, evidence labels, and editorial checklist |
@@ -973,7 +1039,8 @@ Preload at most the next selected clip after the current question is stable. Do 
 The MVP is done when:
 
 - The frozen supported inventory is available with explicit variety decisions.
-- Each supported language has a reviewed set of clips or a documented exception.
+- Each supported language has an automatically qualified set of clips from a pinned trusted dataset or a documented exception.
+- Users can report an unusable clip, skip it without affecting their score, and prevent it from being selected again locally.
 - The user can create free, family, subbranch, and country-plus-neighbor scopes.
 - Both multiple-choice and searchable answer modes work.
 - Attempts survive app restarts in a local SQLite database.
@@ -1016,4 +1083,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Before changing the live manifest, run one offline loudness-normalization proof of concept on the 10 approved Danish clips. Measure integrated loudness and true peak reproducibly, choose and document a target and ceiling, write normalized derivatives without modifying original WAVs, update byte lengths and checksums in a separate manifest fragment, and listen again for distortion or unnatural level changes. The experiment must fail on clipping, missing provenance, or excessive post-normalization variance. Stop before normalizing another language, implementing Swedish speaker scheduling, changing the live quiz manifest, or starting Increment 8.
+Implement Increment 7a before changing the live manifest. Turn the Danish review findings into one automated audio-qualification proof of concept. For every mapped Danish candidate, verify download and decode integrity; measure duration, silence, clipping, integrated loudness, and true peak; and emit a machine-readable qualification report. Compare robust distributions by speaker/source subgroup and flag the extreme tails without requiring individual approval. If normalization is needed, write reproducible derivatives without modifying original WAVs and record provenance, byte lengths, and checksums. Human listening is limited to flagged extremes or anomalous subgroups and is used to evaluate the rule, not to approve the remaining clips. Stop after the Danish automation proof, before applying it to another language, changing the live manifest, or starting Increment 7b.

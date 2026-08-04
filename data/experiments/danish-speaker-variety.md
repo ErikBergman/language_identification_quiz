@@ -12,9 +12,9 @@ Yes. A partial derivative of FLEURS provides enough anonymous grouping to contin
 
 At pinned SIB-FLEURS revision `cca3194c3b179faec8b67a05d1a8d4ab47390e7a`, the Danish test subset contains 465 uniquely named clips from the canonical 930-clip test split. It represents three speakers with 171, 150, and 144 clips. Joining on the original `.wav` filename maps 12 of the 20 current candidates: 3 to speaker 1, 5 to speaker 2, and 4 to speaker 3. The other 8 remain unknown and cannot count toward a diversity guarantee.
 
-The implemented selector now chooses 20 clips only from the mapped subset, distributes them `7/6/7` across the three speakers, and namespaces keys such as `fleurs:da_dk:2`. The 10 approved clips must represent all three speakers, with no speaker supplying more than 4 clips. A balanced five-question sample for Danish should target `2/2/1`, avoid consecutive use of one speaker, and rotate which speaker receives the second clip across sessions.
+The implemented selector now chooses 20 clips only from the mapped subset, distributes them `7/6/7` across the three speakers, and namespaces keys such as `fleurs:da_dk:2`. The 10 selected clips must represent all three speakers, with no speaker supplying more than 4 clips. A balanced five-question sample for Danish should target `2/2/1`, avoid consecutive use of one speaker, and rotate which speaker receives the second clip across sessions.
 
-Human review completed on 2026-08-04. All 20 candidates passed quality review, and the final 10 use a `3/4/3` distribution. The review also found a stable speaker-correlated loudness pattern: approximately -18.4, -29.5, and -39.6 dBFS mean level for groups 3, 2, and 1. The selected original WAVs remain offline pending a separate normalization and listening experiment.
+Human review completed on 2026-08-04 as a one-time calibration. All 20 candidates passed quality review, and the final 10 use a `3/4/3` distribution. The review also found a stable speaker-correlated loudness pattern: approximately -18.4, -29.5, and -39.6 dBFS mean level for groups 3, 2, and 1. Future packs use automated qualification; human attention is limited to flagged volume tails or anomalous subgroups.
 
 SIB-FLEURS is licensed CC BY-SA 4.0. Any checked-in mapping derivative must pin the revision and retain attribution. The mapping must never be used to identify a contributor, and numeric IDs must be treated as local to the source and language.
 
@@ -56,5 +56,6 @@ Audio delivery is a separate unresolved gate. The Danish datasheet permits use u
 - The selector emits exactly 20 candidates spanning all 3 speakers with a near-even distribution.
 - Speaker keys are namespaced by source and language; no identity is inferred or exposed.
 - Candidate sentences are unique and durations are 4–20 seconds.
-- The review exporter accepts exactly 10 approvals only when all 3 speakers are represented and none supplies more than 4 clips.
-- No clip is moved into the live quiz manifest until a person has reviewed the audio.
+- Automated export selects exactly 10 qualified clips only when all 3 speakers are represented and none supplies more than 4 clips.
+- Dataset labels are trusted; routine clips pass reproducible integrity and acoustic rules without individual human approval.
+- Human listening is limited to statistically extreme volume tails or anomalous source/speaker subgroups identified by the qualification report.

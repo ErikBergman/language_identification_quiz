@@ -53,7 +53,7 @@ python3 scripts/select_common_voice_candidates.py \
 
 The script chooses contributors before clips, exports no raw contributor IDs, and fails unless it can produce 20 candidates from 20 distinct speakers. It remains a fallback if the three mapped FLEURS test speakers become too recognizable across sessions. Generation does not approve clips or add them to the live manifest. See [`data/experiments/danish-speaker-variety.md`](data/experiments/danish-speaker-variety.md) for the source comparison and privacy boundary.
 
-## Review Danish candidates
+## One-time Danish review calibration
 
 Prepare only the 20 selected WAVs and create the pending decision file:
 
@@ -79,4 +79,6 @@ python3 scripts/review_fleurs_candidates.py export
 
 The validator retains every rejection reason and writes a quiz-manifest-compatible fragment to `data/approved/fleurs-da_dk-test.manifest.json`. The workflow does not modify the live quiz manifest automatically.
 
-The first Danish review completed on 2026-08-04. All 20 candidates passed human quality review; 10 were retained in the fixed pack with a `3/4/3` anonymous-speaker distribution and the rest remain documented reserves. The approved fragment still references original, unnormalized WAVs. Review measurements found a stable speaker-correlated level difference of roughly 21 dB, so the fragment is blocked from live use until the planned offline normalization and listening re-check are complete.
+The first Danish review completed on 2026-08-04. All 20 candidates passed human quality review; 10 were retained in the fixed pack with a `3/4/3` anonymous-speaker distribution and the rest remain documented reserves. Review measurements found a stable speaker-correlated level difference of roughly 21 dB.
+
+This was a one-time calibration exercise. Later language packs will not repeat individual human approval. The next data-preparation increment will trust pinned dataset labels and automatically verify download/decode integrity, duration, silence, clipping, speaker balance, integrated loudness, and true peak. It will retain the measurements, automatically qualify ordinary clips, and flag only extreme tails or anomalous source/speaker subgroups for possible listening. The quiz roadmap also includes local reporting and quarantine for broken or unsuitable audio that passes these checks.
