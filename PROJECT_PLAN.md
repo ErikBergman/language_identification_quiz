@@ -550,6 +550,10 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 7a — Automated Danish audio qualification
 
+**Progress (2026-08-04):** Implemented a standard-library qualification pipeline backed by FFmpeg 8 EBU R128 analysis. It uses the completed review document only as a pinned audio-path/checksum index and never reads its human decisions. All 20 mapped Danish candidates pass byte length, SHA-256, PCM structure, decode, duration, silence, and full-scale-sample gates. The deterministic automatic selection contains 10 clips across the three speakers in a `4/3/3` distribution. The checked-in report records every measurement, check, rule, input and script checksum, tool version, subgroup summary, flag, and selection ID.
+
+**Result (2026-08-04):** Speaker medians are -39.38, -28.28, and -18.27 LUFS, producing a 21.11 LU subgroup spread. The pipeline flags the quietest and loudest speaker subgroups for optional targeted inspection; no within-speaker loudness outlier was found. Five clips in the loudest subgroup contain full-scale samples and have positive true peak, although all remain below the conservative heavy-clipping failure ratio. Normalization is therefore recommended before live integration, but a cross-language target must not be inferred from Danish alone. Routine clips need no individual human approval.
+
 **Primary capability:** Automatically qualify an entire Danish candidate pool and identify its acoustic extremes.
 
 **Proof of concept:** Produce a machine-readable report for every mapped Danish candidate covering integrity, decoding, duration, silence, clipping, integrated loudness, true peak, diversity, and robust outlier flags.
@@ -1083,4 +1087,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Implement Increment 7a before changing the live manifest. Turn the Danish review findings into one automated audio-qualification proof of concept. For every mapped Danish candidate, verify download and decode integrity; measure duration, silence, clipping, integrated loudness, and true peak; and emit a machine-readable qualification report. Compare robust distributions by speaker/source subgroup and flag the extreme tails without requiring individual approval. If normalization is needed, write reproducible derivatives without modifying original WAVs and record provenance, byte lengths, and checksums. Human listening is limited to flagged extremes or anomalous subgroups and is used to evaluate the rule, not to approve the remaining clips. Stop after the Danish automation proof, before applying it to another language, changing the live manifest, or starting Increment 7b.
+Implement Increment 7b without changing the live manifest: add a local report action for the current quiz clip with broken, silent, too quiet, too loud, wrong audio, and other categories. Reporting must advance without scoring the question, quarantine the clip from subsequent local selection, retain its stable ID and category, and send nothing remotely. Stop before persisting reports across restarts, applying Danish qualification rules to another language, choosing a normalization target, changing the live manifest, or starting Increment 8.

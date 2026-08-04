@@ -1,0 +1,1094 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/qualify_fleurs_audio.py",
+  "rulesVersion": "danish-audio-qualification-v1",
+  "inputs": {
+    "candidateFile": "data/candidates/fleurs-da_dk-test.json",
+    "candidateFileSha256": "845b47054c17d2c5e325fe94e8bf0b06ae97d60d11d2099fabc5fbdfa855a3c2",
+    "audioIndexFile": "data/reviews/fleurs-da_dk-test.json",
+    "audioIndexFileSha256": "d4c06e3300c76615ed908270f80bc0fb091e3c36873f300d6fc256adca50c0bb",
+    "qualificationScript": "scripts/qualify_fleurs_audio.py",
+    "qualificationScriptSha256": "71873118915faeb942a8c560718b5c50ac2575051d211941e5d4c9e348150225"
+  },
+  "tooling": {
+    "ffmpeg": "ffmpeg version 8.0 Copyright (c) 2000-2025 the FFmpeg developers",
+    "loudnessMethod": "ffmpeg loudnorm first-pass EBU R128 analysis"
+  },
+  "rules": {
+    "durationRangeMs": {
+      "min": 4000,
+      "max": 20000
+    },
+    "expectedSampleRateHz": 16000,
+    "expectedChannels": 1,
+    "expectedBitsPerSample": 16,
+    "silenceWindowMs": 100,
+    "silenceThresholdDbfs": -50.0,
+    "maximumSilentWindowRatio": 0.95,
+    "maximumFullScaleSampleRatio": 0.001,
+    "withinSpeakerModifiedZThreshold": 3.5,
+    "subgroupLoudnessSpreadThresholdLu": 6.0,
+    "minimumSelectedSpeakers": 3,
+    "maximumSelectedClipsPerSpeaker": 4
+  },
+  "summary": {
+    "candidateCount": 20,
+    "qualifiedCount": 20,
+    "failedCount": 0,
+    "selectedCount": 10,
+    "selectedSpeakerCounts": {
+      "fleurs:da_dk:1": 4,
+      "fleurs:da_dk:2": 3,
+      "fleurs:da_dk:3": 3
+    },
+    "reviewRecommendedClipCount": 14,
+    "reviewRecommendedCandidateIds": [
+      "candidate-fleurs-da_dk-test-3646821460573624958",
+      "candidate-fleurs-da_dk-test-11586158018602318724",
+      "candidate-fleurs-da_dk-test-10687961773464947357",
+      "candidate-fleurs-da_dk-test-17871318675191626915",
+      "candidate-fleurs-da_dk-test-744641347469249135",
+      "candidate-fleurs-da_dk-test-5820769982182315066",
+      "candidate-fleurs-da_dk-test-990621421105547780",
+      "candidate-fleurs-da_dk-test-13398687458059984827",
+      "candidate-fleurs-da_dk-test-2247147758136403922",
+      "candidate-fleurs-da_dk-test-14713311937288361621",
+      "candidate-fleurs-da_dk-test-12392937804089169890",
+      "candidate-fleurs-da_dk-test-17669713661709033944",
+      "candidate-fleurs-da_dk-test-13034773204030465207",
+      "candidate-fleurs-da_dk-test-17856972689230068240"
+    ],
+    "reviewRecommendedSpeakerSubgroups": [
+      "fleurs:da_dk:1",
+      "fleurs:da_dk:3"
+    ],
+    "speakerMedianLoudnessSpreadLu": 21.11,
+    "normalizationRecommended": true,
+    "selectionUsesHumanDecisions": false
+  },
+  "selectedCandidateIds": [
+    "candidate-fleurs-da_dk-test-8825639604970004438",
+    "candidate-fleurs-da_dk-test-990621421105547780",
+    "candidate-fleurs-da_dk-test-15207118604281425113",
+    "candidate-fleurs-da_dk-test-13398687458059984827",
+    "candidate-fleurs-da_dk-test-13034773204030465207",
+    "candidate-fleurs-da_dk-test-12392937804089169890",
+    "candidate-fleurs-da_dk-test-17669713661709033944",
+    "candidate-fleurs-da_dk-test-17856972689230068240",
+    "candidate-fleurs-da_dk-test-11586158018602318724",
+    "candidate-fleurs-da_dk-test-17350681116792136709"
+  ],
+  "speakerSubgroups": [
+    {
+      "speakerKey": "fleurs:da_dk:1",
+      "clipCount": 7,
+      "medianIntegratedLufs": -39.38,
+      "minIntegratedLufs": -42.34,
+      "maxIntegratedLufs": -35.91,
+      "flags": [
+        "lowest-median-loudness"
+      ],
+      "reviewRecommended": true
+    },
+    {
+      "speakerKey": "fleurs:da_dk:2",
+      "clipCount": 6,
+      "medianIntegratedLufs": -28.28,
+      "minIntegratedLufs": -28.93,
+      "maxIntegratedLufs": -26.68,
+      "flags": [],
+      "reviewRecommended": false
+    },
+    {
+      "speakerKey": "fleurs:da_dk:3",
+      "clipCount": 7,
+      "medianIntegratedLufs": -18.27,
+      "minIntegratedLufs": -19.94,
+      "maxIntegratedLufs": -16.24,
+      "flags": [
+        "highest-median-loudness"
+      ],
+      "reviewRecommended": true
+    }
+  ],
+  "clips": [
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-3646821460573624958",
+      "sourceRecordId": "3646821460573624958",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0581.wav",
+        "byteLength": 464684,
+        "sha256": "15db22b433b9b35bd31f428d8927c24bf7a2ad54d162dd51ebdc0db3224277e9"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 232320,
+        "durationMs": 14520,
+        "samplePeakDbfs": 0.0,
+        "fullScaleSampleCount": 18,
+        "fullScaleSampleRatio": 7.748e-05,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.1096,
+        "integratedLufs": -17.57,
+        "truePeakDbtp": 0.23,
+        "loudnessRangeLu": 7.0,
+        "loudnessThresholdLufs": -28.73
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "full-scale-samples-present",
+        "positive-true-peak",
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 0.674,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-11586158018602318724",
+      "sourceRecordId": "11586158018602318724",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0080.wav",
+        "byteLength": 372524,
+        "sha256": "9c2474f456817c193590387d7274e46f387af9b524b105c699052c938e8788b2"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 186240,
+        "durationMs": 11640,
+        "samplePeakDbfs": -17.47,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.3761,
+        "integratedLufs": -38.86,
+        "truePeakDbtp": -17.43,
+        "loudnessRangeLu": 9.7,
+        "loudnessThresholdLufs": -49.11
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 0.385,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-15207118604281425113",
+      "sourceRecordId": "15207118604281425113",
+      "speakerKey": "fleurs:da_dk:2",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0283.wav",
+        "byteLength": 422444,
+        "sha256": "15765f2b4864aa4b65622f00a8c04cd086a5f16057d2b051da5c084df977c077"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 211200,
+        "durationMs": 13200,
+        "samplePeakDbfs": -8.33,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.4242,
+        "integratedLufs": -28.56,
+        "truePeakDbtp": -8.22,
+        "loudnessRangeLu": 18.8,
+        "loudnessThresholdLufs": -41.34
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [],
+      "reviewRecommended": false,
+      "withinSpeakerLoudnessModifiedZ": -0.356,
+      "speakerMedianIntegratedLufs": -28.28,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-10687961773464947357",
+      "sourceRecordId": "10687961773464947357",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0036.wav",
+        "byteLength": 226604,
+        "sha256": "5be20e7ae30da742f0b3cd34175a095e9495f95997ede21d1f25a8fa1b6721da"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 113280,
+        "durationMs": 7080,
+        "samplePeakDbfs": -0.0,
+        "fullScaleSampleCount": 2,
+        "fullScaleSampleRatio": 1.766e-05,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.0423,
+        "integratedLufs": -19.94,
+        "truePeakDbtp": 0.27,
+        "loudnessRangeLu": 4.2,
+        "loudnessThresholdLufs": -30.72
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "full-scale-samples-present",
+        "positive-true-peak",
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": -1.609,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17871318675191626915",
+      "sourceRecordId": "17871318675191626915",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0450.wav",
+        "byteLength": 203564,
+        "sha256": "ce7f7bd65b15d7bbb0a32371996a3e664c54f6f510613deb9b05a3b3aae061ff"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 101760,
+        "durationMs": 6360,
+        "samplePeakDbfs": -20.44,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.4375,
+        "integratedLufs": -37.9,
+        "truePeakDbtp": -20.36,
+        "loudnessRangeLu": 4.5,
+        "loudnessThresholdLufs": -48.59
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 1.097,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-258776887528490951",
+      "sourceRecordId": "258776887528490951",
+      "speakerKey": "fleurs:da_dk:2",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0522.wav",
+        "byteLength": 422444,
+        "sha256": "e3a53211e9578bafc6567cb97ac021bd927ec0e8a5a89121056d9cb8d7e673a8"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 211200,
+        "durationMs": 13200,
+        "samplePeakDbfs": -4.41,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.2955,
+        "integratedLufs": -26.68,
+        "truePeakDbtp": -4.36,
+        "loudnessRangeLu": 17.7,
+        "loudnessThresholdLufs": -38.7
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [],
+      "reviewRecommended": false,
+      "withinSpeakerLoudnessModifiedZ": 2.036,
+      "speakerMedianIntegratedLufs": -28.28,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-744641347469249135",
+      "sourceRecordId": "744641347469249135",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0770.wav",
+        "byteLength": 251564,
+        "sha256": "911ef40de3f3124fdf4072b92e339b222df65106922d8b4c54df651fba9e8ff0"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 125760,
+        "durationMs": 7860,
+        "samplePeakDbfs": 0.0,
+        "fullScaleSampleCount": 20,
+        "fullScaleSampleRatio": 0.00015903,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.0127,
+        "integratedLufs": -18.27,
+        "truePeakDbtp": 0.17,
+        "loudnessRangeLu": 3.9,
+        "loudnessThresholdLufs": -29.57
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "full-scale-samples-present",
+        "positive-true-peak",
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 0.0,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-5820769982182315066",
+      "sourceRecordId": "5820769982182315066",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0687.wav",
+        "byteLength": 243884,
+        "sha256": "ea57ac1186f1a563e0e287471eea4f34eb00822a23a51dc285aeb141a296ce6c"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 121920,
+        "durationMs": 7620,
+        "samplePeakDbfs": -16.3,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.2727,
+        "integratedLufs": -35.91,
+        "truePeakDbtp": -16.24,
+        "loudnessRangeLu": 5.0,
+        "loudnessThresholdLufs": -46.01
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 2.572,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-1487690424151693863",
+      "sourceRecordId": "1487690424151693863",
+      "speakerKey": "fleurs:da_dk:2",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0266.wav",
+        "byteLength": 495404,
+        "sha256": "461eea0f8d939c831d00016749d20871e28baa78c34834f428119a3333e42749"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 247680,
+        "durationMs": 15480,
+        "samplePeakDbfs": -6.98,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.3226,
+        "integratedLufs": -27.07,
+        "truePeakDbtp": -6.95,
+        "loudnessRangeLu": 13.7,
+        "loudnessThresholdLufs": -38.83
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [],
+      "reviewRecommended": false,
+      "withinSpeakerLoudnessModifiedZ": 1.54,
+      "speakerMedianIntegratedLufs": -28.28,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-990621421105547780",
+      "sourceRecordId": "990621421105547780",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0924.wav",
+        "byteLength": 282284,
+        "sha256": "534c39dc06b7cd2de81a001be9fc662379bf86eaf69959d6e37c80d41e320ba3"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 141120,
+        "durationMs": 8820,
+        "samplePeakDbfs": -1.32,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.0,
+        "integratedLufs": -19.37,
+        "truePeakDbtp": -1.27,
+        "loudnessRangeLu": 5.7,
+        "loudnessThresholdLufs": -31.24
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": -1.06,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-13398687458059984827",
+      "sourceRecordId": "13398687458059984827",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0190.wav",
+        "byteLength": 618284,
+        "sha256": "90bbe5d316289f2bf519f24feed73f4fd76b0b4c8a8139624a90374c9ce4f3f9"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 309120,
+        "durationMs": 19320,
+        "samplePeakDbfs": -18.9,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.3454,
+        "integratedLufs": -40.04,
+        "truePeakDbtp": -18.85,
+        "loudnessRangeLu": 5.0,
+        "loudnessThresholdLufs": -50.34
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": -0.489,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-1213083239860266269",
+      "sourceRecordId": "1213083239860266269",
+      "speakerKey": "fleurs:da_dk:2",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0117.wav",
+        "byteLength": 464684,
+        "sha256": "75410fb3b3efa7c00206af41d5f36ca20bcc29078833fafcffc5cbd388eb729c"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 232320,
+        "durationMs": 14520,
+        "samplePeakDbfs": -8.59,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.2534,
+        "integratedLufs": -28.93,
+        "truePeakDbtp": -8.53,
+        "loudnessRangeLu": 8.6,
+        "loudnessThresholdLufs": -40.71
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [],
+      "reviewRecommended": false,
+      "withinSpeakerLoudnessModifiedZ": -0.827,
+      "speakerMedianIntegratedLufs": -28.28,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-2247147758136403922",
+      "sourceRecordId": "2247147758136403922",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0502.wav",
+        "byteLength": 205484,
+        "sha256": "62a6f557ce2c397c5cf99cbed1eb9a06dab652e032c7205dbb097f22321d29ef"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 102720,
+        "durationMs": 6420,
+        "samplePeakDbfs": 0.0,
+        "fullScaleSampleCount": 28,
+        "fullScaleSampleRatio": 0.00027259,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.0,
+        "integratedLufs": -16.24,
+        "truePeakDbtp": 0.34,
+        "loudnessRangeLu": 5.6,
+        "loudnessThresholdLufs": -28.27
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "full-scale-samples-present",
+        "positive-true-peak",
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 1.956,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-14713311937288361621",
+      "sourceRecordId": "14713311937288361621",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0254.wav",
+        "byteLength": 270764,
+        "sha256": "e9f674246efe13ae69dcafac7f0643efc56f067591e4f4497c3ba1640c372c7b"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 135360,
+        "durationMs": 8460,
+        "samplePeakDbfs": -22.52,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.4824,
+        "integratedLufs": -42.34,
+        "truePeakDbtp": -22.45,
+        "loudnessRangeLu": 6.2,
+        "loudnessThresholdLufs": -52.92
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": -2.194,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": false
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-8825639604970004438",
+      "sourceRecordId": "8825639604970004438",
+      "speakerKey": "fleurs:da_dk:2",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0861.wav",
+        "byteLength": 265004,
+        "sha256": "6b310d31f7be0612a6f32197394c6014579cd3ea672203ffa6e78527e4d90be2"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 132480,
+        "durationMs": 8280,
+        "samplePeakDbfs": -8.99,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.5783,
+        "integratedLufs": -28.69,
+        "truePeakDbtp": -8.98,
+        "loudnessRangeLu": 8.5,
+        "loudnessThresholdLufs": -42.0
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [],
+      "reviewRecommended": false,
+      "withinSpeakerLoudnessModifiedZ": -0.522,
+      "speakerMedianIntegratedLufs": -28.28,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-12392937804089169890",
+      "sourceRecordId": "12392937804089169890",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0135.wav",
+        "byteLength": 428204,
+        "sha256": "c5217c45b5f263ea7330056c02c424f6b821f4ace44df825772aae970015b160"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 214080,
+        "durationMs": 13380,
+        "samplePeakDbfs": 0.0,
+        "fullScaleSampleCount": 72,
+        "fullScaleSampleRatio": 0.00033632,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.0,
+        "integratedLufs": -18.05,
+        "truePeakDbtp": 0.04,
+        "loudnessRangeLu": 4.8,
+        "loudnessThresholdLufs": -29.02
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "full-scale-samples-present",
+        "positive-true-peak",
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 0.212,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17669713661709033944",
+      "sourceRecordId": "17669713661709033944",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0432.wav",
+        "byteLength": 249644,
+        "sha256": "0a70286b1dcd36036de1a52ae01b81f488139615436f5db539df46b5478039fd"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 124800,
+        "durationMs": 7800,
+        "samplePeakDbfs": -17.81,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.3205,
+        "integratedLufs": -39.38,
+        "truePeakDbtp": -17.78,
+        "loudnessRangeLu": 6.1,
+        "loudnessThresholdLufs": -49.79
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": 0.0,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17350681116792136709",
+      "sourceRecordId": "17350681116792136709",
+      "speakerKey": "fleurs:da_dk:2",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0414.wav",
+        "byteLength": 437804,
+        "sha256": "7ad8d0c18051c031c6957d914fc21f2575baf321f330d28d3aba78bfb547e10c"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 218880,
+        "durationMs": 13680,
+        "samplePeakDbfs": -9.13,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.4672,
+        "integratedLufs": -28.0,
+        "truePeakDbtp": -9.04,
+        "loudnessRangeLu": 7.9,
+        "loudnessThresholdLufs": -40.22
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [],
+      "reviewRecommended": false,
+      "withinSpeakerLoudnessModifiedZ": 0.356,
+      "speakerMedianIntegratedLufs": -28.28,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-13034773204030465207",
+      "sourceRecordId": "13034773204030465207",
+      "speakerKey": "fleurs:da_dk:3",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0170.wav",
+        "byteLength": 215084,
+        "sha256": "8325dfe0f83feac58f7e35139ffc128143ab3d7a12f96fa38d940d6be9041228"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 107520,
+        "durationMs": 6720,
+        "samplePeakDbfs": -0.37,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.1912,
+        "integratedLufs": -18.34,
+        "truePeakDbtp": -0.36,
+        "loudnessRangeLu": 3.9,
+        "loudnessThresholdLufs": -30.02
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-highest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": -0.067,
+      "speakerMedianIntegratedLufs": -18.27,
+      "selected": true
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17856972689230068240",
+      "sourceRecordId": "17856972689230068240",
+      "speakerKey": "fleurs:da_dk:1",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0449.wav",
+        "byteLength": 270764,
+        "sha256": "a67752e92d7952c94bdba17429e63ba2f8e842d047646ba390cae9b3218dd807"
+      },
+      "measurements": {
+        "sampleRateHz": 16000,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "frameCount": 135360,
+        "durationMs": 8460,
+        "samplePeakDbfs": -19.92,
+        "fullScaleSampleCount": 0,
+        "fullScaleSampleRatio": 0.0,
+        "silenceWindowMs": 100,
+        "silentWindowRatio": 0.3647,
+        "integratedLufs": -40.29,
+        "truePeakDbtp": -19.85,
+        "loudnessRangeLu": 4.4,
+        "loudnessThresholdLufs": -50.54
+      },
+      "checks": {
+        "filePresent": true,
+        "decodePassed": true,
+        "byteLengthMatches": true,
+        "sha256Matches": true,
+        "sampleRateMatches": true,
+        "channelCountMatches": true,
+        "sampleWidthMatches": true,
+        "durationMatchesMetadata": true,
+        "durationWithinBounds": true,
+        "notEffectivelySilent": true,
+        "notHeavilyClipped": true
+      },
+      "qualified": true,
+      "outlierFlags": [
+        "speaker-subgroup-lowest-median-loudness"
+      ],
+      "reviewRecommended": true,
+      "withinSpeakerLoudnessModifiedZ": -0.674,
+      "speakerMedianIntegratedLufs": -39.38,
+      "selected": true
+    }
+  ]
+}

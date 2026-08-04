@@ -7,6 +7,7 @@ The current proof of concept validates a checked-in audio manifest containing th
 - Node.js 18.14 or newer
 - npm 9 or newer
 - Python 3.10 or newer for candidate generation
+- FFmpeg 8 for reproducible audio qualification
 - Internet access to `huggingface.co` on the first request for each clip
 
 ## Run locally
@@ -81,4 +82,14 @@ The validator retains every rejection reason and writes a quiz-manifest-compatib
 
 The first Danish review completed on 2026-08-04. All 20 candidates passed human quality review; 10 were retained in the fixed pack with a `3/4/3` anonymous-speaker distribution and the rest remain documented reserves. Review measurements found a stable speaker-correlated level difference of roughly 21 dB.
 
-This was a one-time calibration exercise. Later language packs will not repeat individual human approval. The next data-preparation increment will trust pinned dataset labels and automatically verify download/decode integrity, duration, silence, clipping, speaker balance, integrated loudness, and true peak. It will retain the measurements, automatically qualify ordinary clips, and flag only extreme tails or anomalous source/speaker subgroups for possible listening. The quiz roadmap also includes local reporting and quarantine for broken or unsuitable audio that passes these checks.
+This was a one-time calibration exercise. Later language packs will not repeat individual human approval. The automated pipeline now trusts pinned dataset labels and verifies download/decode integrity, duration, silence, clipping, speaker balance, integrated loudness, and true peak. It retains the measurements, automatically qualifies ordinary clips, and flags only extreme tails or anomalous source/speaker subgroups for possible listening. The next quiz increment adds local reporting and quarantine for broken or unsuitable audio that passes these checks.
+
+## Qualify Danish audio automatically
+
+With the 20 prepared WAVs in `.cache/review/fleurs-da_dk-test/`, regenerate the machine-readable qualification report:
+
+```sh
+python3 scripts/qualify_fleurs_audio.py
+```
+
+The current report qualifies all 20 clips and deterministically selects 10 across the three anonymous speakers in a `4/3/3` distribution without consulting human decisions. It flags speaker groups 1 and 3 as the quietest and loudest sub-datasets: their median levels are -39.38 and -18.27 LUFS, versus -28.28 LUFS for group 2. The resulting 21.11 LU spread makes normalization advisable before live integration, but the target must be chosen with cross-language evidence rather than from Danish alone. See [`data/qualification/fleurs-da_dk-test.json`](data/qualification/fleurs-da_dk-test.json) and [`data/qualification/README.md`](data/qualification/README.md).
