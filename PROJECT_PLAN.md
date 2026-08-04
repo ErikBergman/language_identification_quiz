@@ -66,14 +66,16 @@ These are defaults, not irreversible commitments.
 | Local database | SQLite | Single portable file, reliable writes, easy inspection and migration |
 | Data preparation | Small Python scripts | Strong ecosystem for datasets, audio, CSV, and linguistic data |
 | Language taxonomy | Pinned Glottolog release | Stable Glottocodes and genealogical classification |
-| Broad-coverage audio candidate | FLEURS | Consistent read speech, 102 languages, streaming support, transcripts; lacks an utterance-level speaker key and cannot alone guarantee pair-practice diversity |
-| Speaker-aware audio candidate | Mozilla Common Voice | Anonymous contributor keys can prevent speaker repetition and add variety where access, quality, and delivery terms allow |
+| Broad-coverage audio candidate | FLEURS | Consistent read speech, 102 languages, streaming support, and transcripts; the current canonical TSV omits speaker IDs, but a pinned partial derivative preserves the older anonymous FLEURS speaker grouping by filename |
+| Speaker-aware metadata bridge | SIB-FLEURS | Preserves original FLEURS filenames and anonymous `speaker_id` values for a cleaned, aligned subset; sufficient for intentional variety when coverage is measured before selection |
+| Additional speaker-aware audio candidate | Mozilla Common Voice | Anonymous contributor keys can expand variety where access, quality, and delivery terms allow; it is no longer a prerequisite for the first Danish pack |
 | Guide storage | Versioned JSON or YAML validated by a schema | Reviewable, static, and usable without runtime LLM calls |
 | Initial deployment | Local SvelteKit server | Minimal operational overhead |
 
 Relevant upstream resources:
 
 - FLEURS dataset: <https://huggingface.co/datasets/google/fleurs>
+- SIB-FLEURS dataset: <https://huggingface.co/datasets/WueNLP/sib-fleurs>
 - Mozilla Common Voice datasets: <https://commonvoice.mozilla.org/en/datasets>
 - Glottolog downloads: <https://glottolog.org/download>
 - SvelteKit documentation: <https://svelte.dev/docs/kit>
@@ -120,12 +122,14 @@ In a fixed language pair, a recurring voice can become a shortcut for the answer
 
 - Select speakers before selecting clips. Random clip selection can overrepresent prolific contributors.
 - Require a stable anonymous `speakerKey` for clips approved for pair-focused practice. Never use it to determine or expose a person's identity.
-- For the first 10-clip pack, require 10 distinct speaker keys per language and at most one approved clip per speaker.
-- Start from at least 20 distinct candidate speakers per language, with no duplicate sentence.
+- For each 10-clip language pack, require at least 3 distinct speaker keys and allow no speaker to supply more than 4 approved clips.
+- Start from at least 20 mapped candidate clips spanning at least 3 speakers, with a near-even speaker distribution and no duplicate sentence.
 - Balance broad available characteristics across both sides of a pair rather than allowing one language to correlate with gender, accent, source, duration, or recording quality.
-- During a user session, do not repeat a speaker until the available speaker pool for that language has cycled.
-- Export must fail when required speaker keys are absent or duplicated.
-- Sources without trustworthy speaker grouping, including the current FLEURS metadata, may be supplementary but must not form the sole pair-focused pack.
+- In a balanced 10-question pair session with 5 questions per language, use all 3 speakers where available and target a `2/2/1` distribution for each language.
+- Do not place the same speaker in consecutive questions, and do not reuse a speaker until the available speaker pool for that language has cycled.
+- Export must fail when required speaker keys are absent, fewer than 3 speakers are represented, or one speaker exceeds the 4-of-10 cap.
+- Namespace anonymous keys by source and language, for example `fleurs:da_dk:2`; never assume that the same numeric ID denotes the same person across languages or datasets.
+- A partial mapping is acceptable only when selection is restricted to mapped clips and the mapped subset is large enough to satisfy these gates. Unknown-speaker clips cannot count toward pair-practice diversity.
 
 ## 6. MVP user journey
 
@@ -481,9 +485,11 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 7 — Manual clip review workflow
 
-**Discovery (2026-08-03):** The prepared FLEURS clips revealed repeated voices across apparently continuous recording sessions. In pair-focused practice this lets a user memorize the person instead of distinguishing the languages. The file-based review workflow is implemented and all 20 WAVs map to pinned canonical records, but review and export are paused at 20 pending decisions because FLEURS exposes no stable per-utterance speaker key. Before approving 10 clips, run a one-language speaker-aware source experiment and enforce the diversity gates in section 5.4. Do not infer or attempt to identify real people from their voices.
+**Original blocker (2026-08-03, superseded below):** The prepared FLEURS clips revealed repeated voices across apparently continuous recording sessions. In pair-focused practice this lets a user memorize the person instead of distinguishing the languages. The file-based review workflow was paused at 20 pending decisions because the canonical FLEURS TSV exposes no stable per-utterance speaker key. The resulting source experiment is recorded below. Do not infer or attempt to identify real people from their voices.
 
-**Speaker-aware source experiment (2026-08-03):** Common Voice is the viable path among the Danish sources checked. Its official Scripted Speech schema exposes a hashed contributor key, and the Danish Common Voice 25 datasheet reports 300 speakers. A local selector is pinned to `cv-corpus-25.0-2026-03-09`, selects speakers before clips, emits at most one clip per contributor, hashes contributor IDs again into namespaced app-only `speakerKey` values, prevents duplicate sentences, and refuses to produce fewer than 20 candidates from 20 speakers. The review exporter now rejects 10 approvals unless all 10 speaker keys are present and distinct. Synthetic Common Voice-format fixtures prove these rules, but the real-data run remains pending because corpus download requires a user account, explicit agreement to Mozilla Data Collective terms, and an API key; the app must not accept those terms for a user. Lingua Libre had only 6 Danish speakers and no 4–20-second clips in the public check, Danish VoxPopuli lacks a suitable small transcribed speaker-keyed pack, and the inspected TTS-Danish viewer exposed only 8 speaker IDs with strong source concentration. Full evidence and links are recorded in `data/experiments/danish-speaker-variety.md`.
+**Initial speaker-aware source experiment (2026-08-03, retained as fallback):** Common Voice was the viable path among the Danish sources first checked. Its official Scripted Speech schema exposes a hashed contributor key, and the Danish Common Voice 25 datasheet reports 300 speakers. A local selector is pinned to `cv-corpus-25.0-2026-03-09`, selects speakers before clips, emits at most one clip per contributor, hashes contributor IDs again into namespaced app-only `speakerKey` values, prevents duplicate sentences, and refuses to produce fewer than 20 candidates from 20 speakers. The current review exporter also implements the original 10-distinct-speaker gate. Synthetic Common Voice-format fixtures prove those original rules, but a real-data run requires a user account, explicit agreement to Mozilla Data Collective terms, and an API key; the app must not accept those terms for a user. Lingua Libre had only 6 Danish speakers and no 4–20-second clips in the public check, Danish VoxPopuli lacks a suitable small transcribed speaker-keyed pack, and the inspected TTS-Danish viewer exposed only 8 speaker IDs with strong source concentration. The 2026-08-04 recovery below replaces Common Voice as the immediate path and requires the exporter gate to be updated. Full evidence and links are recorded in `data/experiments/danish-speaker-variety.md`.
+
+**Speaker-mapping recovery (2026-08-04):** The assumption that FLEURS speaker grouping was unavailable was too strong. Historical official FLEURS schema and loader revisions exposed an anonymous `speaker_id`, although FLEURS 2.0 removed it from the current public schema. SIB-FLEURS revision `cca3194c3b179faec8b67a05d1a8d4ab47390e7a` preserves original filename-to-`speaker_id` metadata under CC BY-SA 4.0 for a cleaned, FLORES-aligned subset. Its Danish test subset maps 465 of the canonical 930 test clips across three speakers, distributed 171, 150, and 144 clips. Exact filename joins cover 12 of the 20 currently selected candidates: 3 from speaker 1, 5 from speaker 2, and 4 from speaker 3. This is sufficient evidence to resume Increment 7 without downloading the multi-gigabyte FLEURS archive or accepting Common Voice terms. The implementation must reselect from the 465 mapped records to create a balanced 20-candidate pool, pin and attribute the mapping revision, namespace the anonymous keys, and exclude unmapped records from diversity guarantees. Common Voice remains a later option if three FLEURS test speakers prove too recognizable across repeated sessions.
 
 **Primary capability:** Mark candidate clips accepted or rejected.
 
@@ -506,8 +512,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Every reviewed candidate has a decision.
 - Rejections retain a reason.
 - Exactly 10 approved clips can be exported into the quiz manifest.
-- The 10 approved clips have 10 distinct anonymous speaker keys.
-- Pair-focused export rejects missing or duplicate speaker keys.
+- The 10 approved clips span at least 3 anonymous speaker keys, with no speaker represented more than 4 times.
+- Pair-focused export rejects missing speaker keys, fewer than 3 represented speakers, or speaker overrepresentation.
 
 ### Increment 8 — First five-language audio pack
 
@@ -948,7 +954,7 @@ Preload at most the next selected clip after the current question is stable. Do 
 | Upstream audio URLs are slow or unstable | Increment 2 | Local proxy/cache or small hosted derivative pack, subject to license |
 | FLEURS does not match the top-100 inventory | Inventory audit after Increment 12 | Supplement with Common Voice or document replacements |
 | Read speech is too uniform | Five-language pack review | Mix in reviewed spontaneous/community recordings later |
-| Voice identity leaks the language label | Speaker-aware Danish source experiment before completing Increment 7 | Select speakers before clips, require one speaker per approved clip, balance both sides of each pair, and rotate speakers during a session |
+| Voice identity leaks the language label | Speaker-aware Danish source experiment before completing Increment 7 | Select only speaker-mapped clips, require at least 3 speakers with a 4-of-10 cap, balance both sides of each pair, and rotate speakers during a session |
 | Language labels hide dialect differences | Inventory schema POC | Show variety metadata and avoid unsupported broad claims |
 | Country-language mapping becomes political or huge | Sweden-only POC | Publish a narrow inclusion policy and allow reviewed overrides |
 | Guide claims are hard to verify | One-guide POC | Tighten schema, evidence labels, and editorial checklist |
@@ -1004,4 +1010,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Increment 7 remains paused at its real-data gate. After the user has personally reviewed and accepted the Common Voice terms and obtained Danish `cv-corpus-25.0-2026-03-09`, run the speaker-first selector against its `validated.tsv` and `clip_durations.tsv`. Continue only if it yields 20 candidates from 20 distinct speakers; then resolve compliant local/on-demand audio delivery and perform the existing human review down to 10 clips from 10 speakers. Stop before reviewing another language, changing the live quiz manifest, or building a user-facing admin UI.
+Resume Increment 7 with a metadata-only FLEURS speaker-map patch. Pin SIB-FLEURS revision `cca3194c3b179faec8b67a05d1a8d4ab47390e7a`, join Danish test records by their original `.wav` filename, and reselect 20 mapped candidates across all three known speakers with a near-even distribution and unique sentences. Update the review exporter to require 10 approvals spanning all three speakers with no speaker above 4 clips, and add tests for missing mappings, namespaced keys, minimum diversity, and the cap. Then perform the existing human audio review. Stop before changing the live quiz manifest, reviewing another language, or starting Increment 8.
