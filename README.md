@@ -30,17 +30,18 @@ npm run build
 
 ## Generate Danish review candidates
 
-The Increment 6 selector downloads only the pinned Danish FLEURS test metadata, verifies its SHA-256 digest, and deterministically writes 20 candidates for later human review:
+The Danish selector downloads only the pinned FLEURS test metadata and joins it by original filename to a checked-in, speaker-only SIB-FLEURS derivative. Both inputs are pinned and checksum-verified. Refresh the small mapping while its upstream revision is still current, then deterministically select 20 candidates:
 
 ```sh
+python3 scripts/fetch_sib_fleurs_speaker_map.py
 python3 scripts/select_fleurs_candidates.py
 ```
 
-The output is [`data/candidates/fleurs-da_dk-test.json`](data/candidates/fleurs-da_dk-test.json). The dataset release, metadata URL and checksum, language, split, selection seed, duration bounds, and candidate count are fixed in the script and repeated in the output. To reproduce the selection without another download, pass the verified TSV with `--input path/to/test.tsv`.
+The output is [`data/candidates/fleurs-da_dk-test.json`](data/candidates/fleurs-da_dk-test.json). It contains 20 mapped clips distributed `7/6/7` across three anonymous speakers, with no duplicate sentence. The FLEURS and SIB-FLEURS releases, input checksums, language, split, seed, bounds, attribution, and mapping join key are fixed in the script and repeated in the output. To reproduce selection without another FLEURS download, pass the verified TSV with `--input path/to/test.tsv`.
 
-FLEURS provides gender in this TSV but no stable speaker identifier. The output preserves gender and explicitly records speaker identity as unavailable. Listening exposed repeated voices, so this pool is paused and cannot by itself become a pair-practice pack.
+The canonical FLEURS TSV itself still contains only gender. SIB-FLEURS revision `cca3194c3b179faec8b67a05d1a8d4ab47390e7a` restores anonymous grouping for 465 Danish test clips. The repository stores only filename and numeric grouping in the derived mapping, namespaces each resulting key by source and language, and never attempts to identify a contributor.
 
-## Select speaker-aware Danish candidates
+## Optional Common Voice expansion
 
 The bounded speaker-variety experiment uses the anonymous contributor grouping in Danish Common Voice 25. Common Voice download requires a user account and agreement to its terms, so the repository does not fetch it automatically. After you personally obtain and extract `cv-corpus-25.0-2026-03-09`, run:
 
@@ -50,7 +51,7 @@ python3 scripts/select_common_voice_candidates.py \
   --durations-tsv /path/to/cv-corpus-25.0-2026-03-09/da/clip_durations.tsv
 ```
 
-The script chooses contributors before clips, exports no raw contributor IDs, and fails unless it can produce 20 candidates from 20 distinct speakers. It records both input hashes in `data/candidates/common-voice-da-v25.json`. Generation does not approve clips or add them to the live manifest. See [`data/experiments/danish-speaker-variety.md`](data/experiments/danish-speaker-variety.md) for the source comparison, privacy boundary, and remaining delivery question.
+The script chooses contributors before clips, exports no raw contributor IDs, and fails unless it can produce 20 candidates from 20 distinct speakers. It remains a fallback if the three mapped FLEURS test speakers become too recognizable across sessions. Generation does not approve clips or add them to the live manifest. See [`data/experiments/danish-speaker-variety.md`](data/experiments/danish-speaker-variety.md) for the source comparison and privacy boundary.
 
 ## Review Danish candidates
 
@@ -68,7 +69,7 @@ python3 scripts/review_fleurs_candidates.py decide <candidate-id> accepted
 python3 scripts/review_fleurs_candidates.py decide <candidate-id> rejected --reason excessive-silence-or-noise
 ```
 
-Record the reviewer, check progress, and export only after all 20 decisions produce exactly 10 approvals with 10 distinct anonymous speaker keys:
+Record the reviewer, check progress, and export only after all 20 decisions produce exactly 10 approvals spanning all three anonymous speakers, with no speaker supplying more than four clips:
 
 ```sh
 python3 scripts/review_fleurs_candidates.py metadata --reviewer "Reviewer name" --reviewed-at YYYY-MM-DD
@@ -76,4 +77,4 @@ python3 scripts/review_fleurs_candidates.py status
 python3 scripts/review_fleurs_candidates.py export
 ```
 
-The validator retains every rejection reason and writes a quiz-manifest-compatible fragment to `data/approved/fleurs-da_dk-test.manifest.json`. The current FLEURS candidates have no speaker keys, so they deliberately cannot pass export. The workflow does not modify the live quiz manifest automatically.
+The validator retains every rejection reason and writes a quiz-manifest-compatible fragment to `data/approved/fleurs-da_dk-test.manifest.json`. The workflow does not modify the live quiz manifest automatically.

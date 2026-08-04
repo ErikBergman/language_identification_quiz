@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "candidateFile": "data/candidates/fleurs-da_dk-test.json",
-  "candidateFileSha256": "8322fd1ddbf4bf6655039450e93ec959ed5043e6dcba647a0e683ba9809a08e2",
+  "candidateFileSha256": "845b47054c17d2c5e325fe94e8bf0b06ae97d60d11d2099fabc5fbdfa855a3c2",
   "reviewer": null,
   "reviewedAt": null,
   "allowedRejectionReasons": [
@@ -42,32 +42,6 @@
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-13497583737792288176",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0196.wav",
-        "byteLength": 336044,
-        "sha256": "6897526f01896281df423dbf040f1f4dee75704a5ab36fc0fdbf1c281f389712"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
-      "candidateId": "candidate-fleurs-da_dk-test-10928466325974592515",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0048.wav",
-        "byteLength": 234284,
-        "sha256": "f1cf7836aa9babfe0fce7d49ca699ac25c8a38eaf664361781dd8690dd29fce3"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
       "candidateId": "candidate-fleurs-da_dk-test-15207118604281425113",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
@@ -75,19 +49,6 @@
         "sourcePath": "da_dk/da_dk_0283.wav",
         "byteLength": 422444,
         "sha256": "15765f2b4864aa4b65622f00a8c04cd086a5f16057d2b051da5c084df977c077"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
-      "candidateId": "candidate-fleurs-da_dk-test-16586768870043340408",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0371.wav",
-        "byteLength": 374444,
-        "sha256": "b2ea9d4e05f7fe1593ce9184fde0457a38942af4a04029a5dc8f0487f0a0a139"
       },
       "decision": "pending",
       "rejectReason": null,
@@ -107,19 +68,6 @@
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-258776887528490951",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0522.wav",
-        "byteLength": 422444,
-        "sha256": "e3a53211e9578bafc6567cb97ac021bd927ec0e8a5a89121056d9cb8d7e673a8"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
       "candidateId": "candidate-fleurs-da_dk-test-17871318675191626915",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
@@ -133,65 +81,13 @@
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-2737403369323631923",
+      "candidateId": "candidate-fleurs-da_dk-test-258776887528490951",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
         "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0529.wav",
-        "byteLength": 522284,
-        "sha256": "2d884c17b7d4f258b97ee6ba8fe2dc884772e71082f8e5813a40a1604bd025bd"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
-      "candidateId": "candidate-fleurs-da_dk-test-16498655651849057130",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0364.wav",
-        "byteLength": 481964,
-        "sha256": "235f3ff12f503c281423dba98aa6747d6bb37ab8be8a4589d1c9720babab3c96"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
-      "candidateId": "candidate-fleurs-da_dk-test-1487690424151693863",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0266.wav",
-        "byteLength": 495404,
-        "sha256": "461eea0f8d939c831d00016749d20871e28baa78c34834f428119a3333e42749"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
-      "candidateId": "candidate-fleurs-da_dk-test-1213083239860266269",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0117.wav",
-        "byteLength": 464684,
-        "sha256": "75410fb3b3efa7c00206af41d5f36ca20bcc29078833fafcffc5cbd388eb729c"
-      },
-      "decision": "pending",
-      "rejectReason": null,
-      "notes": null
-    },
-    {
-      "candidateId": "candidate-fleurs-da_dk-test-8825639604970004438",
-      "audio": {
-        "sourceDataset": "FluidInference/fleurs-full",
-        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0861.wav",
-        "byteLength": 265004,
-        "sha256": "6b310d31f7be0612a6f32197394c6014579cd3ea672203ffa6e78527e4d90be2"
+        "sourcePath": "da_dk/da_dk_0522.wav",
+        "byteLength": 422444,
+        "sha256": "e3a53211e9578bafc6567cb97ac021bd927ec0e8a5a89121056d9cb8d7e673a8"
       },
       "decision": "pending",
       "rejectReason": null,
@@ -211,6 +107,32 @@
       "notes": null
     },
     {
+      "candidateId": "candidate-fleurs-da_dk-test-5820769982182315066",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0687.wav",
+        "byteLength": 243884,
+        "sha256": "ea57ac1186f1a563e0e287471eea4f34eb00822a23a51dc285aeb141a296ce6c"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-1487690424151693863",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0266.wav",
+        "byteLength": 495404,
+        "sha256": "461eea0f8d939c831d00016749d20871e28baa78c34834f428119a3333e42749"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
       "candidateId": "candidate-fleurs-da_dk-test-990621421105547780",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
@@ -224,52 +146,130 @@
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-16913517794980910654",
+      "candidateId": "candidate-fleurs-da_dk-test-13398687458059984827",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
         "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0395.wav",
-        "byteLength": 241964,
-        "sha256": "06d74c1598c5f9ee3b73755d90e1743f2818a25287580b8e00dfa3238580a329"
+        "sourcePath": "da_dk/da_dk_0190.wav",
+        "byteLength": 618284,
+        "sha256": "90bbe5d316289f2bf519f24feed73f4fd76b0b4c8a8139624a90374c9ce4f3f9"
       },
       "decision": "pending",
       "rejectReason": null,
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-6303048700358650142",
+      "candidateId": "candidate-fleurs-da_dk-test-1213083239860266269",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
         "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0710.wav",
-        "byteLength": 418604,
-        "sha256": "5f004379d834289cd3f7bcf8249da08f5c68130fa61c00435f2b78bb8f2a7b93"
+        "sourcePath": "da_dk/da_dk_0117.wav",
+        "byteLength": 464684,
+        "sha256": "75410fb3b3efa7c00206af41d5f36ca20bcc29078833fafcffc5cbd388eb729c"
       },
       "decision": "pending",
       "rejectReason": null,
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-3638338485730576533",
+      "candidateId": "candidate-fleurs-da_dk-test-2247147758136403922",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
         "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0580.wav",
-        "byteLength": 347564,
-        "sha256": "bab082a99e82304f18968b13aa722edf3399c43aa086e44978d01f8eac6bf5e0"
+        "sourcePath": "da_dk/da_dk_0502.wav",
+        "byteLength": 205484,
+        "sha256": "62a6f557ce2c397c5cf99cbed1eb9a06dab652e032c7205dbb097f22321d29ef"
       },
       "decision": "pending",
       "rejectReason": null,
       "notes": null
     },
     {
-      "candidateId": "candidate-fleurs-da_dk-test-5820769982182315066",
+      "candidateId": "candidate-fleurs-da_dk-test-14713311937288361621",
       "audio": {
         "sourceDataset": "FluidInference/fleurs-full",
         "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
-        "sourcePath": "da_dk/da_dk_0687.wav",
-        "byteLength": 243884,
-        "sha256": "ea57ac1186f1a563e0e287471eea4f34eb00822a23a51dc285aeb141a296ce6c"
+        "sourcePath": "da_dk/da_dk_0254.wav",
+        "byteLength": 270764,
+        "sha256": "e9f674246efe13ae69dcafac7f0643efc56f067591e4f4497c3ba1640c372c7b"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-8825639604970004438",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0861.wav",
+        "byteLength": 265004,
+        "sha256": "6b310d31f7be0612a6f32197394c6014579cd3ea672203ffa6e78527e4d90be2"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-12392937804089169890",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0135.wav",
+        "byteLength": 428204,
+        "sha256": "c5217c45b5f263ea7330056c02c424f6b821f4ace44df825772aae970015b160"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17669713661709033944",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0432.wav",
+        "byteLength": 249644,
+        "sha256": "0a70286b1dcd36036de1a52ae01b81f488139615436f5db539df46b5478039fd"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17350681116792136709",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0414.wav",
+        "byteLength": 437804,
+        "sha256": "7ad8d0c18051c031c6957d914fc21f2575baf321f330d28d3aba78bfb547e10c"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-13034773204030465207",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0170.wav",
+        "byteLength": 215084,
+        "sha256": "8325dfe0f83feac58f7e35139ffc128143ab3d7a12f96fa38d940d6be9041228"
+      },
+      "decision": "pending",
+      "rejectReason": null,
+      "notes": null
+    },
+    {
+      "candidateId": "candidate-fleurs-da_dk-test-17856972689230068240",
+      "audio": {
+        "sourceDataset": "FluidInference/fleurs-full",
+        "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+        "sourcePath": "da_dk/da_dk_0449.wav",
+        "byteLength": 270764,
+        "sha256": "a67752e92d7952c94bdba17429e63ba2f8e842d047646ba390cae9b3218dd807"
       },
       "decision": "pending",
       "rejectReason": null,

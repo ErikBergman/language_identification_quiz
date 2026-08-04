@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
@@ -38,6 +39,8 @@ MIRROR_AUDIO_URL = (
 )
 
 APPROVED_COUNT = 10
+MIN_APPROVED_SPEAKERS = 3
+MAX_APPROVED_CLIPS_PER_SPEAKER = 4
 REJECTION_REASONS = (
     "clipped-or-corrupt-audio",
     "excessive-silence-or-noise",
@@ -316,8 +319,21 @@ def validate_review(
     speaker_keys = [candidate.get("speakerKey") for candidate in accepted]
     if not all(isinstance(key, str) and key.strip() for key in speaker_keys):
         raise ReviewError("every approved candidate needs an anonymous speakerKey")
-    if len(set(speaker_keys)) != APPROVED_COUNT:
-        raise ReviewError("approved candidates must have 10 distinct speakerKeys")
+    speaker_counts = Counter(speaker_keys)
+    if len(speaker_counts) < MIN_APPROVED_SPEAKERS:
+        raise ReviewError(
+            f"approved candidates must represent at least {MIN_APPROVED_SPEAKERS} speakers"
+        )
+    overrepresented = {
+        key: count
+        for key, count in speaker_counts.items()
+        if count > MAX_APPROVED_CLIPS_PER_SPEAKER
+    }
+    if overrepresented:
+        raise ReviewError(
+            "approved candidates may include at most "
+            f"{MAX_APPROVED_CLIPS_PER_SPEAKER} clips per speaker"
+        )
     return accepted, by_id
 
 

@@ -5,7 +5,9 @@ from pathlib import Path
 import select_fleurs_candidates as selector
 
 
-def make_row(row_id: int, duration_ms: int = 8_000) -> selector.SourceRow:
+def make_row(
+    row_id: int, duration_ms: int = 8_000, speaker_id: int | None = None
+) -> selector.SourceRow:
     return selector.SourceRow(
         row_id=str(row_id),
         source_filename=f"audio-{row_id}.wav",
@@ -13,6 +15,7 @@ def make_row(row_id: int, duration_ms: int = 8_000) -> selector.SourceRow:
         normalized_transcript=f"transcript {row_id}",
         num_samples=duration_ms * selector.SAMPLE_RATE_HZ // 1_000,
         gender="female",
+        speaker_id=speaker_id if speaker_id is not None else (row_id % 3) + 1,
     )
 
 
@@ -30,6 +33,7 @@ class CandidateSelectionTests(unittest.TestCase):
                     normalized_transcript="normalized text",
                     num_samples=128_000,
                     gender="female",
+                    speaker_id=None,
                 )
             ],
         )
@@ -70,6 +74,7 @@ class CandidateSelectionTests(unittest.TestCase):
                 normalized_transcript="transcript 7",
                 num_samples=8_000 * selector.SAMPLE_RATE_HZ // 1_000,
                 gender="male",
+                speaker_id=2,
             )
         )
 
@@ -88,6 +93,7 @@ class CandidateSelectionTests(unittest.TestCase):
                 normalized_transcript=ambiguous.normalized_transcript,
                 num_samples=ambiguous.num_samples,
                 gender="male",
+                speaker_id=2,
             )
         )
 
@@ -96,16 +102,37 @@ class CandidateSelectionTests(unittest.TestCase):
         self.assertNotIn("7", {row.row_id for row in selected})
         self.assertNotIn("different-sentence-id", {row.row_id for row in selected})
 
-    def test_output_records_unavailable_speaker_identity_explicitly(self):
+    def test_output_records_namespaced_speaker_identity(self):
         document = selector.build_output([make_row(7)])
         candidate = document["candidates"][0]
 
-        self.assertIsNone(candidate["speakerKey"])
-        self.assertFalse(candidate["speakerMetadataAvailable"])
+        self.assertEqual(candidate["speakerKey"], "fleurs:da_dk:2")
+        self.assertTrue(candidate["speakerMetadataAvailable"])
         self.assertEqual(candidate["gender"], "female")
         self.assertEqual(candidate["sourceRecordId"], "audio-7")
         self.assertEqual(candidate["sourceSentenceId"], "7")
         self.assertEqual(document["selection"]["seed"], selector.SELECTION_SEED)
+
+    def test_selection_balances_twenty_candidates_across_three_speakers(self):
+        selected = selector.select_candidates([make_row(row_id) for row_id in range(60)])
+
+        counts = {}
+        for row in selected:
+            counts[row.speaker_id] = counts.get(row.speaker_id, 0) + 1
+
+        self.assertEqual(sorted(counts.values()), [6, 7, 7])
+        self.assertTrue(
+            all(
+                left.speaker_id != right.speaker_id
+                for left, right in zip(selected, selected[1:], strict=False)
+            )
+        )
+
+    def test_selection_fails_when_mapping_has_fewer_than_three_speakers(self):
+        rows = [make_row(row_id, speaker_id=(row_id % 2) + 1) for row_id in range(40)]
+
+        with self.assertRaisesRegex(ValueError, "only 2 mapped speakers"):
+            selector.select_candidates(rows)
 
     def test_serialization_is_stable_utf8_json(self):
         document = selector.build_output([make_row(7)])
@@ -115,6 +142,14 @@ class CandidateSelectionTests(unittest.TestCase):
 
         self.assertEqual(first, second)
         self.assertEqual(json.loads(first), document)
+
+    def test_checked_in_speaker_mapping_is_pinned_and_has_three_speakers(self):
+        repository = Path(__file__).resolve().parents[1]
+
+        mapping = selector.load_speaker_map(repository / selector.DEFAULT_SPEAKER_MAP)
+
+        self.assertEqual(len(mapping), 465)
+        self.assertEqual(set(mapping.values()), {1, 2, 3})
 
     def test_checked_in_output_has_unique_pending_review_candidates(self):
         output_path = (
@@ -132,9 +167,19 @@ class CandidateSelectionTests(unittest.TestCase):
             len({candidate["sourceSentenceId"] for candidate in candidates}),
             len(candidates),
         )
-        self.assertTrue(all(candidate["speakerKey"] is None for candidate in candidates))
+        speaker_counts = {}
+        for candidate in candidates:
+            key = candidate["speakerKey"]
+            speaker_counts[key] = speaker_counts.get(key, 0) + 1
+        self.assertEqual(sorted(speaker_counts.values()), [6, 7, 7])
+        self.assertTrue(all(key.startswith("fleurs:da_dk:") for key in speaker_counts))
+        self.assertTrue(all(candidate["speakerMetadataAvailable"] for candidate in candidates))
         self.assertTrue(all(candidate["numSamples"] > 0 for candidate in candidates))
         self.assertEqual(document["selection"]["sourceRelease"], selector.SOURCE_RELEASE)
+        self.assertEqual(
+            document["selection"]["speakerMetadata"]["sourceRelease"],
+            selector.SPEAKER_MAP_RELEASE,
+        )
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ from pathlib import Path
 import review_fleurs_candidates as review
 
 
-def make_candidate(index: int) -> dict[str, object]:
+def make_candidate(index: int, speaker: int | None = None) -> dict[str, object]:
     return {
         "id": f"candidate-{index}",
         "languageId": "dan",
@@ -16,7 +16,7 @@ def make_candidate(index: int) -> dict[str, object]:
         "normalizedTranscript": f"text {index}",
         "numSamples": 80_000 + index,
         "durationMs": 5_000,
-        "speakerKey": f"anonymous-speaker-{index}",
+        "speakerKey": f"fleurs:da_dk:{speaker if speaker is not None else index % 3}",
     }
 
 
@@ -100,11 +100,23 @@ class ReviewWorkflowTests(unittest.TestCase):
                 {"candidates": candidates}, make_review(candidates), "candidate-hash"
             )
 
-    def test_requires_ten_distinct_speakers(self):
+    def test_requires_at_least_three_speakers(self):
         candidates = [make_candidate(index) for index in range(20)]
-        candidates[1]["speakerKey"] = candidates[0]["speakerKey"]
+        for index in range(review.APPROVED_COUNT):
+            candidates[index]["speakerKey"] = f"fleurs:da_dk:{index % 2}"
 
-        with self.assertRaisesRegex(review.ReviewError, "10 distinct speakerKeys"):
+        with self.assertRaisesRegex(review.ReviewError, "at least 3 speakers"):
+            review.validate_review(
+                {"candidates": candidates}, make_review(candidates), "candidate-hash"
+            )
+
+    def test_rejects_more_than_four_clips_from_one_speaker(self):
+        candidates = [make_candidate(index) for index in range(20)]
+        speaker_ids = [1, 1, 1, 1, 1, 2, 2, 2, 3, 3]
+        for index, speaker_id in enumerate(speaker_ids):
+            candidates[index]["speakerKey"] = f"fleurs:da_dk:{speaker_id}"
+
+        with self.assertRaisesRegex(review.ReviewError, "at most 4 clips per speaker"):
             review.validate_review(
                 {"candidates": candidates}, make_review(candidates), "candidate-hash"
             )
@@ -121,7 +133,12 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.assertEqual(len(manifest["clips"]), review.APPROVED_COUNT)
         self.assertEqual(manifest["languages"], [{"id": "dan", "name": "Danish"}])
         self.assertTrue(all(clip["languageId"] == "dan" for clip in manifest["clips"]))
-        self.assertEqual(len({clip["speakerKey"] for clip in manifest["clips"]}), 10)
+        speaker_counts = {}
+        for clip in manifest["clips"]:
+            key = clip["speakerKey"]
+            speaker_counts[key] = speaker_counts.get(key, 0) + 1
+        self.assertEqual(len(speaker_counts), review.MIN_APPROVED_SPEAKERS)
+        self.assertLessEqual(max(speaker_counts.values()), review.MAX_APPROVED_CLIPS_PER_SPEAKER)
 
     def test_records_reviewer_and_iso_review_date(self):
         with tempfile.TemporaryDirectory() as directory:
