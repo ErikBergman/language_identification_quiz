@@ -3,10 +3,18 @@
 
 	import { getAudioEndpoint } from '$lib/audio-clips';
 	import { estimateAudioLoadMs } from '$lib/audio-load-estimate';
+	import { createAttemptEvent, type AttemptEvent } from '$lib/attempts';
+	import {
+		AUDIO_REPORT_CATEGORIES,
+		createAudioReport,
+		getNextUnquarantinedQuestionIndex,
+		type AudioReport,
+		type AudioReportCategory
+	} from '$lib/audio-reports';
 	import { BUILD_ID } from '$lib/build';
+	import { buildDevAnswerPlan, type DevAnswerMode } from '$lib/dev-actions';
 	import { getPlayerView, type PlaybackPhase } from '$lib/player';
 	import {
-		advanceQuestion,
 		createQuestions,
 		getAnswerResult,
 		type AnswerResult,
@@ -23,6 +31,9 @@
 		label: language.name
 	}));
 	const questions = createQuestions(audioClips);
+	const initialAudioReports = data.audioReports;
+	const initialQuestionIndex = getNextUnquarantinedQuestionIndex(questions, -1, initialAudioReports);
+	const devPanelEnabled = import.meta.env.DEV;
 	const estimatedLoadMs = estimateAudioLoadMs(audioClips.length);
 	const estimatedLoadSeconds = (estimatedLoadMs / 1_000).toFixed(1);
 	type CachePhase = 'preparing' | 'ready' | 'partial';
@@ -36,15 +47,35 @@
 	let cachePhase: CachePhase = 'preparing';
 	let cachedClipCount = 0;
 	let loadProgress = 0;
-	let questionIndex = 0;
+	let questionIndex = initialQuestionIndex ?? 0;
 	let selectedLanguageId: LanguageId | null = null;
 	let answerResult: AnswerResult | null = null;
+	let attemptEvents: AttemptEvent[] = data.attemptEvents;
+	let pendingAttemptEvent: AttemptEvent | null = null;
+	let answerSubmissionPending = false;
+	let questionStartedAt = 0;
+	let playCount = 0;
+	let audioReports: AudioReport[] = initialAudioReports;
+	let pendingAudioReport: AudioReport | null = null;
+	let reportSubmissionPending = false;
+	let persistenceError = '';
+	let reportPanelOpen = false;
+	let reportCategory: AudioReportCategory | '' = '';
+	let reportNote = '';
+	let reportConfirmation = '';
+	let quizCompletedByReport = initialQuestionIndex === null;
+	let devActionPending: DevAnswerMode | null = null;
+	let devActionMessage = '';
 	let playButtonElement: HTMLButtonElement;
 	let feedbackElement: HTMLParagraphElement;
+	let reportConfirmationElement: HTMLParagraphElement;
 	$: playerView = getPlayerView(phase);
 	$: cacheMessage = getCacheMessage(cachePhase, cachedClipCount);
 	$: currentQuestion = questions[questionIndex];
-	$: isFinalQuestion = questionIndex === questions.length - 1;
+	$: nextQuestionIndex = getNextUnquarantinedQuestionIndex(questions, questionIndex, audioReports);
+	$: isFinalQuestion = nextQuestionIndex === null;
+	$: availableQuestionCount =
+		questions.length - new Set(audioReports.map((report) => report.clipId)).size;
 
 	function getCacheMessage(currentPhase: CachePhase, cachedCount: number): string {
 		switch (currentPhase) {
@@ -85,10 +116,20 @@
 		cachedClipCount = results.filter((result) => result.status === 'fulfilled').length;
 		cachePhase = cachedClipCount === audioClips.length ? 'ready' : 'partial';
 		phase = 'ready';
+		questionStartedAt = performance.now();
 	}
 
 	function handlePlaying() {
 		phase = 'playing';
+	}
+
+	async function persistRecord(endpoint: string, record: AttemptEvent | AudioReport): Promise<void> {
+		const response = await fetch(endpoint, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(record)
+		});
+		if (!response.ok) throw new Error(`Persistence request failed with ${response.status}.`);
 	}
 
 	async function playClip() {
@@ -119,6 +160,7 @@
 					}
 
 					await audioElement.play();
+					playCount += 1;
 				})(),
 				timeout
 			]);
@@ -135,31 +177,168 @@
 
 	async function submitAnswer(event: SubmitEvent) {
 		event.preventDefault();
-		if (!selectedLanguageId || answerResult) return;
+		if (!selectedLanguageId || answerResult || answerSubmissionPending) return;
 
-		answerResult = getAnswerResult(currentQuestion, selectedLanguageId, languageOptions);
-		await tick();
-		feedbackElement.focus();
+		const submittedLanguageId = selectedLanguageId;
+		pendingAttemptEvent ??= createAttemptEvent({
+			id: `attempt-${crypto.randomUUID()}`,
+			occurredAt: new Date(),
+			question: currentQuestion,
+			selectedLanguageId: submittedLanguageId,
+			responseTimeMs: Math.max(0, Math.round(performance.now() - questionStartedAt)),
+			replayCount: Math.max(0, playCount - 1)
+		});
+		answerSubmissionPending = true;
+		persistenceError = '';
+
+		try {
+			await persistRecord('/api/attempts', pendingAttemptEvent);
+			if (!attemptEvents.some((attempt) => attempt.id === pendingAttemptEvent?.id)) {
+				attemptEvents = [...attemptEvents, pendingAttemptEvent];
+			}
+			pendingAttemptEvent = null;
+			answerResult = getAnswerResult(currentQuestion, submittedLanguageId, languageOptions);
+			await tick();
+			feedbackElement.focus();
+		} catch {
+			persistenceError = 'The answer could not be saved. Check the local server and try again.';
+		} finally {
+			answerSubmissionPending = false;
+		}
 	}
 
 	async function goToNextQuestion() {
-		const nextState = advanceQuestion(
-			{ questionIndex, selectedLanguageId, answerResult },
-			questions.length
-		);
-		if (nextState.questionIndex === questionIndex) return;
+		if (!answerResult || nextQuestionIndex === null) return;
 
-		activeRequest?.abort();
-		audioElement.pause();
-		audioElement.removeAttribute('src');
-		audioSrc = null;
-		phase = 'ready';
-		questionIndex = nextState.questionIndex;
-		selectedLanguageId = nextState.selectedLanguageId;
-		answerResult = nextState.answerResult;
+		resetPlayer();
+		questionIndex = nextQuestionIndex;
+		selectedLanguageId = null;
+		answerResult = null;
+		playCount = 0;
+		questionStartedAt = performance.now();
 
 		await tick();
 		playButtonElement.focus();
+	}
+
+	function resetPlayer() {
+		activeRequest?.abort();
+		if (audioElement) {
+			audioElement.pause();
+			audioElement.removeAttribute('src');
+		}
+		audioSrc = null;
+		phase = 'ready';
+	}
+
+	async function runDevAutofill(mode: DevAnswerMode) {
+		if (devActionPending) return;
+
+		const quarantinedClipIds = new Set(audioReports.map((report) => report.clipId));
+		const availableQuestions = questions.filter(
+			(question) => !quarantinedClipIds.has(question.clipId)
+		);
+		if (availableQuestions.length === 0) {
+			devActionMessage = 'No unquarantined questions are available.';
+			return;
+		}
+
+		const plan = buildDevAnswerPlan(
+			availableQuestions,
+			languageOptions.map((option) => option.id),
+			mode
+		);
+		const startedAt = Date.now();
+		const generatedAttempts = plan.map(({ question, selectedLanguageId }, index) =>
+			createAttemptEvent({
+				id: `dev-attempt-${crypto.randomUUID()}`,
+				occurredAt: new Date(startedAt + index),
+				question,
+				selectedLanguageId,
+				responseTimeMs: 0,
+				replayCount: 0
+			})
+		);
+
+		devActionPending = mode;
+		devActionMessage = '';
+		persistenceError = '';
+		const persistedAttempts: AttemptEvent[] = [];
+		try {
+			for (const attempt of generatedAttempts) {
+				await persistRecord('/api/attempts', attempt);
+				persistedAttempts.push(attempt);
+			}
+		} catch {
+			persistenceError = `The developer action saved ${persistedAttempts.length} of ${generatedAttempts.length} answers before failing.`;
+		} finally {
+			attemptEvents = [...attemptEvents, ...persistedAttempts];
+			devActionPending = null;
+		}
+
+		if (persistedAttempts.length !== generatedAttempts.length) return;
+
+		const finalAnswer = plan[plan.length - 1];
+		const finalQuestionIndex = questions.findIndex(
+			(question) => question.id === finalAnswer.question.id
+		);
+		resetPlayer();
+		quizCompletedByReport = false;
+		questionIndex = finalQuestionIndex;
+		selectedLanguageId = finalAnswer.selectedLanguageId;
+		answerResult = getAnswerResult(
+			finalAnswer.question,
+			finalAnswer.selectedLanguageId,
+			languageOptions
+		);
+		const correctCount = generatedAttempts.filter((attempt) => attempt.wasCorrect).length;
+		devActionMessage = `Added ${generatedAttempts.length} ${mode} developer answers · ${correctCount} correct.`;
+	}
+
+	async function submitAudioReport(event: SubmitEvent) {
+		event.preventDefault();
+		if (!reportCategory || answerResult || quizCompletedByReport || reportSubmissionPending) return;
+
+		pendingAudioReport ??= createAudioReport(currentQuestion.clipId, reportCategory, reportNote);
+		reportSubmissionPending = true;
+		persistenceError = '';
+
+		try {
+			await persistRecord('/api/audio-reports', pendingAudioReport);
+		} catch {
+			persistenceError = 'The audio report could not be saved. Check the local server and try again.';
+			reportSubmissionPending = false;
+			return;
+		}
+
+		const report = pendingAudioReport;
+		pendingAudioReport = null;
+		reportSubmissionPending = false;
+		audioReports = [...audioReports, report];
+		reportConfirmation = 'Report saved locally. This clip remains quarantined after restart.';
+		const nextQuestionIndex = getNextUnquarantinedQuestionIndex(
+			questions,
+			questionIndex,
+			audioReports
+		);
+
+		resetPlayer();
+		selectedLanguageId = null;
+		answerResult = null;
+		playCount = 0;
+		reportPanelOpen = false;
+		reportCategory = '';
+		reportNote = '';
+
+		if (nextQuestionIndex === null) {
+			quizCompletedByReport = true;
+		} else {
+			questionIndex = nextQuestionIndex;
+			questionStartedAt = performance.now();
+		}
+
+		await tick();
+		reportConfirmationElement.focus();
 	}
 
 	onMount(() => void prepareAudio());
@@ -183,8 +362,58 @@
 		<p class="eyebrow">Listening practice</p>
 		<h1 id="project-title">Language Identification Quiz</h1>
 		<p class="intro">Listen to the clip, then identify the language.</p>
-		<p class="question-count">Question {questionIndex + 1} of {questions.length}</p>
+		<p class="question-count">
+			{quizCompletedByReport ? 'Quiz complete' : `Question ${questionIndex + 1} of ${questions.length}`}
+		</p>
 
+		{#if reportConfirmation}
+			<p
+				bind:this={reportConfirmationElement}
+				class="report-confirmation"
+				role="status"
+				aria-live="polite"
+				tabindex="-1"
+			>
+				{reportConfirmation}
+			</p>
+		{/if}
+
+		{#if persistenceError}
+			<p class="persistence-error" role="alert">{persistenceError}</p>
+		{/if}
+
+		{#if devPanelEnabled}
+			<details class="dev-panel">
+				<summary>Developer tools</summary>
+				<p>Quick actions for exercising quiz data and flows.</p>
+				<div class="dev-actions">
+					<button
+						type="button"
+						onclick={() => runDevAutofill('correct')}
+						disabled={devActionPending !== null}
+					>
+						{devActionPending === 'correct' ? 'Answering…' : 'Answer all correctly'}
+					</button>
+					<button
+						type="button"
+						onclick={() => runDevAutofill('random')}
+						disabled={devActionPending !== null}
+					>
+						{devActionPending === 'random' ? 'Answering…' : 'Answer all randomly'}
+					</button>
+				</div>
+				{#if devActionMessage}
+					<p class="dev-status" role="status" aria-live="polite">{devActionMessage}</p>
+				{/if}
+			</details>
+		{/if}
+
+		{#if quizCompletedByReport}
+			<p class="completion">
+				<strong>Quiz complete.</strong> You reached the end with {audioReports.length}
+				reported {audioReports.length === 1 ? 'clip' : 'clips'} skipped without scoring.
+			</p>
+		{:else}
 		<div class="player">
 			<div class="load-meter" data-phase={cachePhase}>
 				<progress
@@ -241,9 +470,9 @@
 			<button
 				class="submit-answer"
 				type="submit"
-				disabled={cachePhase === 'preparing' || selectedLanguageId === null || answerResult !== null}
+				disabled={cachePhase === 'preparing' || selectedLanguageId === null || answerResult !== null || answerSubmissionPending}
 			>
-				Check answer
+				{answerSubmissionPending ? 'Saving…' : 'Check answer'}
 			</button>
 
 			{#if answerResult}
@@ -260,7 +489,7 @@
 				</p>
 
 				{#if isFinalQuestion}
-					<p class="completion"><strong>Quiz complete.</strong> You answered all {questions.length} questions.</p>
+					<p class="completion"><strong>Quiz complete.</strong> You answered all {availableQuestionCount} available questions.</p>
 				{:else}
 					<button class="next-question" type="button" onclick={goToNextQuestion}>
 						Next question
@@ -268,6 +497,75 @@
 				{/if}
 			{/if}
 		</form>
+
+		{#if answerResult === null}
+			<div class="report-audio">
+				<button
+					class="report-toggle"
+					type="button"
+					onclick={() => (reportPanelOpen = !reportPanelOpen)}
+					aria-expanded={reportPanelOpen}
+					aria-controls="audio-report-form"
+				>
+					Report audio problem
+				</button>
+
+				{#if reportPanelOpen}
+					<form id="audio-report-form" class="report-form" onsubmit={submitAudioReport}>
+						<label for="report-category">What is wrong with this clip?</label>
+						<select id="report-category" bind:value={reportCategory} required>
+							<option value="" disabled>Select a category</option>
+							{#each AUDIO_REPORT_CATEGORIES as category}
+								<option value={category.id}>{category.label}</option>
+							{/each}
+						</select>
+
+						<label for="report-note">Note <span>(optional)</span></label>
+						<textarea
+							id="report-note"
+							bind:value={reportNote}
+							rows="3"
+							maxlength="500"
+						></textarea>
+
+						<div class="report-actions">
+							<button type="submit" disabled={!reportCategory || reportSubmissionPending}>
+								{reportSubmissionPending ? 'Saving…' : 'Report and skip'}
+							</button>
+							<button class="cancel-report" type="button" onclick={() => (reportPanelOpen = false)}>
+								Cancel
+							</button>
+						</div>
+					</form>
+				{/if}
+			</div>
+		{/if}
+
+		<details class="attempt-events">
+			<summary>Stored attempt events ({attemptEvents.length})</summary>
+			{#if attemptEvents.length === 0}
+				<p>No submitted answers have been stored.</p>
+			{:else}
+				<ol>
+					{#each attemptEvents as attempt}
+						<li>
+							<p><strong>{attempt.id}</strong> · {attempt.wasCorrect ? 'correct' : 'incorrect'}</p>
+							<dl>
+								<div><dt>Occurred</dt><dd>{attempt.occurredAt}</dd></div>
+								<div><dt>Question</dt><dd><code>{attempt.questionId}</code></dd></div>
+								<div><dt>Clip</dt><dd><code>{attempt.clipId}</code></dd></div>
+								<div><dt>Correct language</dt><dd><code>{attempt.correctLanguageId}</code></dd></div>
+								<div><dt>Selected language</dt><dd><code>{attempt.selectedLanguageId}</code></dd></div>
+								<div><dt>Response time</dt><dd>{attempt.responseTimeMs} ms</dd></div>
+								<div><dt>Replay count</dt><dd>{attempt.replayCount}</dd></div>
+							</dl>
+						</li>
+					{/each}
+				</ol>
+			{/if}
+			<p><a href="/api/data-export">Export attempts and audio reports as JSON</a></p>
+		</details>
+		{/if}
 
 		<p class="source" data-clip-count={audioClips.length}>
 			Source: <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> via a
@@ -440,6 +738,174 @@
 		border-radius: 0.5rem;
 		background: #e8f4ed;
 		color: #234e42;
+	}
+
+	.report-confirmation {
+		margin: 0 0 1rem;
+		padding: 0.8rem;
+		border: 1px solid #77a58f;
+		border-radius: 0.5rem;
+		background: #e8f4ed;
+		color: #234e42;
+		font-weight: 700;
+	}
+
+	.report-confirmation:focus {
+		outline: 3px solid #9ac6b8;
+		outline-offset: 3px;
+	}
+
+	.dev-panel {
+		margin: 0 0 1rem;
+		padding: 0.9rem;
+		border: 1px dashed #8a7350;
+		border-radius: 0.5rem;
+		background: #fffaf0;
+		font-size: 0.85rem;
+	}
+
+	.dev-panel summary {
+		color: #6e5126;
+		font-weight: 750;
+		cursor: pointer;
+	}
+
+	.dev-panel p {
+		margin: 0.65rem 0 0;
+		color: #665b49;
+	}
+
+	.dev-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin-top: 0.75rem;
+	}
+
+	.dev-actions button {
+		border-color: #8a7350;
+		background: #765724;
+	}
+
+	.dev-actions button:hover:not(:disabled) {
+		background: #5f451b;
+	}
+
+	.dev-status {
+		font-weight: 700;
+	}
+
+	.persistence-error {
+		margin: 0 0 1rem;
+		padding: 0.8rem;
+		border: 1px solid #d9a6a6;
+		border-radius: 0.5rem;
+		background: #fff0f0;
+		color: #842727;
+		font-weight: 700;
+	}
+
+	.report-audio {
+		margin-top: 0.75rem;
+	}
+
+	.report-toggle,
+	.cancel-report {
+		border: 1px solid #9eaea5;
+		color: #285c4d;
+		background: #fff;
+	}
+
+	.report-toggle:hover:not(:disabled),
+	.cancel-report:hover:not(:disabled) {
+		background: #edf5f0;
+	}
+
+	.report-form {
+		display: grid;
+		gap: 0.6rem;
+		margin-top: 0.75rem;
+		padding: 1rem;
+		border: 1px solid #cfdbd3;
+		border-radius: 0.75rem;
+		background: #f7faf7;
+	}
+
+	.report-form label {
+		font-weight: 700;
+	}
+
+	.report-form label span {
+		color: #65716e;
+		font-weight: 400;
+	}
+
+	.report-form select,
+	.report-form textarea {
+		width: 100%;
+		padding: 0.7rem;
+		border: 1px solid #9eaea5;
+		border-radius: 0.4rem;
+		background: #fff;
+		color: #172321;
+		font: inherit;
+	}
+
+	.report-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin-top: 0.25rem;
+	}
+
+	.attempt-events {
+		margin-top: 1rem;
+		padding: 0.9rem;
+		border: 1px dashed #9eaea5;
+		border-radius: 0.5rem;
+		background: #f7faf7;
+		font-size: 0.8rem;
+	}
+
+	.attempt-events summary {
+		color: #35695a;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.attempt-events ol {
+		margin: 0.75rem 0 0;
+		padding-left: 1.25rem;
+	}
+
+	.attempt-events li + li {
+		margin-top: 1rem;
+	}
+
+	.attempt-events p {
+		margin: 0.6rem 0 0;
+	}
+
+	.attempt-events dl {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0.5rem 0 0;
+	}
+
+	.attempt-events dl div {
+		display: grid;
+		grid-template-columns: 8rem minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+	.attempt-events dt {
+		font-weight: 700;
+	}
+
+	.attempt-events dd {
+		min-width: 0;
+		margin: 0;
+		overflow-wrap: anywhere;
 	}
 
 	.load-meter {

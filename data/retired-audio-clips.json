@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "retiredReason": "Replaced by the automatically qualified five-language proof pack in Increment 8.",
+  "clips": [
+    {
+      "id": "quiz-clip-001",
+      "source": "fleurs",
+      "sourceRecordId": "sv_se_0000",
+      "sourcePath": "sv_se/sv_se_0000.wav"
+    },
+    {
+      "id": "quiz-clip-002",
+      "source": "fleurs",
+      "sourceRecordId": "sv_se_0001",
+      "sourcePath": "sv_se/sv_se_0001.wav"
+    },
+    {
+      "id": "quiz-clip-003",
+      "source": "fleurs",
+      "sourceRecordId": "sv_se_0002",
+      "sourcePath": "sv_se/sv_se_0002.wav"
+    },
+    {
+      "id": "quiz-clip-004",
+      "source": "fleurs",
+      "sourceRecordId": "da_dk_0001",
+      "sourcePath": "da_dk/da_dk_0001.wav"
+    },
+    {
+      "id": "quiz-clip-005",
+      "source": "fleurs",
+      "sourceRecordId": "da_dk_0000",
+      "sourcePath": "da_dk/da_dk_0000.wav"
+    }
+  ]
+}

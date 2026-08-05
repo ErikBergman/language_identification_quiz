@@ -48,6 +48,14 @@ class SpeakerMapGenerationTests(unittest.TestCase):
         self.assertEqual(document["source"]["license"], "CC-BY-SA-4.0")
         self.assertEqual(document["source"]["recordCount"], 1)
 
+    def test_builds_an_explicit_language_config(self):
+        document = speaker_map.build_document(
+            [{"sourceFilename": "a.wav", "speakerId": 1}], "swe_Latn"
+        )
+
+        self.assertEqual(document["source"]["config"], "swe_Latn")
+        self.assertTrue(document["source"]["datasetUrl"].endswith("/data/swe_Latn"))
+
 
 if __name__ == "__main__":
     unittest.main()

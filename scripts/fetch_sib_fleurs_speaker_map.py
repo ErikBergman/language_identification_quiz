@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch and normalize the pinned Danish SIB-FLEURS speaker mapping."""
+"""Fetch and normalize a pinned SIB-FLEURS speaker mapping."""
 
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ LICENSE = "CC-BY-SA-4.0"
 PAGE_SIZE = 100
 DEFAULT_OUTPUT = Path("data/source-metadata/sib-fleurs-dan_Latn-test-speakers.json")
 DATASET_API_URL = f"https://huggingface.co/api/datasets/{DATASET}"
-ROWS_URL = (
+ROWS_URL_TEMPLATE = (
     "https://datasets-server.huggingface.co/rows?"
-    f"dataset={DATASET.replace('/', '%2F')}&config={CONFIG}&split={SPLIT}"
+    f"dataset={DATASET.replace('/', '%2F')}&config={{config}}&split={SPLIT}"
     "&offset={offset}&length={length}"
 )
 USER_AGENT = "language-identification-quiz-speaker-map/1"
@@ -40,13 +40,19 @@ def verify_current_release() -> None:
         )
 
 
-def fetch_pages() -> list[dict[str, object]]:
+def fetch_pages(config: str = CONFIG) -> list[dict[str, object]]:
     verify_current_release()
     pages: list[dict[str, object]] = []
     offset = 0
     total: int | None = None
     while total is None or offset < total:
-        page = request_json(ROWS_URL.format(offset=offset, length=PAGE_SIZE))
+        page = request_json(
+            ROWS_URL_TEMPLATE.format(
+                config=config,
+                offset=offset,
+                length=PAGE_SIZE,
+            )
+        )
         if not isinstance(page, dict):
             raise ValueError("Dataset Viewer returned a non-object page")
         page_total = page.get("num_rows_total")
@@ -116,20 +122,22 @@ def extract_records(pages: list[dict[str, object]]) -> list[dict[str, object]]:
     ]
 
 
-def build_document(records: list[dict[str, object]]) -> dict[str, object]:
+def build_document(
+    records: list[dict[str, object]], config: str = CONFIG
+) -> dict[str, object]:
     return {
         "schemaVersion": 1,
         "generatedBy": "scripts/fetch_sib_fleurs_speaker_map.py",
         "source": {
             "dataset": DATASET,
             "sourceRelease": SOURCE_RELEASE,
-            "config": CONFIG,
+            "config": config,
             "split": SPLIT,
             "license": LICENSE,
             "attribution": "WueNLP SIB-FLEURS; derived from Google FLEURS.",
             "datasetUrl": (
                 f"https://huggingface.co/datasets/{DATASET}/tree/{SOURCE_RELEASE}"
-                f"/data/{CONFIG}"
+                f"/data/{config}"
             ),
             "recordCount": len(records),
         },
@@ -146,6 +154,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         default=[],
         help="Use a downloaded Dataset Viewer page; repeat for every page.",
     )
+    parser.add_argument(
+        "--config",
+        default=CONFIG,
+        help="Pinned SIB-FLEURS config to extract (for example swe_Latn).",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     return parser.parse_args(argv)
 
@@ -153,8 +166,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        pages = read_pages(args.input_page) if args.input_page else fetch_pages()
-        document = build_document(extract_records(pages))
+        pages = read_pages(args.input_page) if args.input_page else fetch_pages(args.config)
+        document = build_document(extract_records(pages), args.config)
     except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as error:
         print(f"speaker-map generation failed: {error}", file=sys.stderr)
         return 1

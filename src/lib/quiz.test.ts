@@ -10,27 +10,36 @@ const languageOptions = PUBLIC_AUDIO_MANIFEST.languages.map((language) => ({
 const questions = createQuestions(PUBLIC_AUDIO_MANIFEST.clips);
 
 describe('manifest-driven question sequence', () => {
-	it('offers exactly the two manifest languages', () => {
+	it('offers exactly the five manifest languages', () => {
 		expect(languageOptions).toEqual([
 			{ id: 'swe', label: 'Swedish' },
-			{ id: 'dan', label: 'Danish' }
+			{ id: 'dan', label: 'Danish' },
+			{ id: 'deu', label: 'German' },
+			{ id: 'eng', label: 'English' },
+			{ id: 'fin', label: 'Finnish' }
 		]);
 	});
 
 	it('uses each manifest clip once without hard-coded clip metadata', () => {
-		expect(questions.map((question) => question.clipId)).toEqual([
-			'quiz-clip-001',
-			'quiz-clip-002',
-			'quiz-clip-003',
-			'quiz-clip-004',
-			'quiz-clip-005'
-		]);
+		expect(questions.map((question) => question.clipId)).toEqual(
+			Array.from({ length: 15 }, (_, index) => `quiz-clip-${String(index + 6).padStart(3, '0')}`)
+		);
 		expect(questions.map((question) => question.correctLanguageId)).toEqual([
 			'swe',
-			'swe',
+			'dan',
+			'deu',
+			'eng',
+			'fin',
 			'swe',
 			'dan',
-			'dan'
+			'deu',
+			'eng',
+			'fin',
+			'swe',
+			'dan',
+			'deu',
+			'eng',
+			'fin'
 		]);
 	});
 

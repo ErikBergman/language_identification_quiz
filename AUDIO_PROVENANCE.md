@@ -1,8 +1,18 @@
 # Audio provenance
 
-## Increment 5 current delivery: validated two-language manifest
+## Increment 8 current delivery: qualified five-language manifest
 
-The local SvelteKit server loads and validates `src/lib/server/data/audio-manifest.json`, then fetches five individual WAV files from the public `FluidInference/fleurs-full` file mirror pinned to revision `1cca811bb8ea4d370345f108f00518167040282c`. The files are derived from Google FLEURS and retain its CC BY 4.0 license. The checked-in manifest contains three Swedish and two Danish records with source identity, release, attribution, license, duration, byte length, and SHA-256 digest. Only language-neutral clip IDs and quiz fields are sent to the browser.
+The live server manifest contains 15 FLEURS test clips: three speaker-distinct selections each for Swedish, Danish, German, US English, and Finnish. Canonical metadata is pinned to Google FLEURS revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd`; anonymous speaker grouping is joined from SIB-FLEURS revision `cca3194c3b179faec8b67a05d1a8d4ab47390e7a`; individual source WAVs come from `FluidInference/fleurs-full` revision `1cca811bb8ea4d370345f108f00518167040282c`. FLEURS/mirror audio is CC BY 4.0, while the checked-in metadata-only SIB-FLEURS derivatives retain CC BY-SA 4.0 attribution.
+
+The complete 100-candidate source identities and transcripts are in `data/candidates/five-language-fleurs-test.json`. The qualification report at `data/qualification/five-language-fleurs-test.json` records original byte integrity, decoding, PCM structure, duration, silence, clipping, integrated loudness, true peak, per-speaker distributions, flags, and selection. Transcripts and speaker keys never enter the browser payload.
+
+On a cold request, the server downloads one original WAV, verifies its pinned byte length and SHA-256, applies the manifest's FFmpeg linear-gain recipe, verifies the derived byte length and SHA-256, and atomically caches only the normalized response under `.cache/audio`. Originals remain unchanged at the pinned upstream source. The cross-language target is -23 LUFS with a -1 dBTP ceiling; the 15 checked derivatives measure from -23.15 to -22.99 LUFS and peak from -7.62 to -1.59 dBTP.
+
+Public IDs `quiz-clip-006` through `quiz-clip-020` are bound to this pack. The superseded IDs 1-5 were retired, never rebound, and remain locked to their original records in `data/retired-audio-clips.json`.
+
+## Increment 5 retired delivery: validated two-language manifest
+
+The Increment 5 server loaded five individual WAV files from the public `FluidInference/fleurs-full` file mirror pinned to revision `1cca811bb8ea4d370345f108f00518167040282c`. The files are derived from Google FLEURS and retain its CC BY 4.0 license. That manifest contained three Swedish and two Danish records with source identity, release, attribution, license, duration, byte length, and SHA-256 digest. Only language-neutral clip IDs and quiz fields were sent to the browser.
 
 | Clip ID | Language | Mirror file | Duration | Bytes | SHA-256 |
 | --- | --- | --- | ---: | ---: | --- |

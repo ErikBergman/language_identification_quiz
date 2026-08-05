@@ -1,6 +1,6 @@
 # Language Identification Quiz
 
-The current proof of concept validates a checked-in audio manifest containing three Swedish and two Danish FLEURS clips, prepares all five behind a small startup progress bar, and moves through one question per clip. Each answer can be submitted once and receives deterministic correct/incorrect feedback before the next question becomes available. Full source paths and integrity metadata stay server-side; the browser receives language-neutral clip IDs and the fields required for the quiz. Public clip IDs remain permanently bound to their original source records, and audio responses bypass the browser cache so stale bytes cannot conflict with manifest metadata. Statistics, random selection, persistence, and cache eviction are intentionally not included yet.
+The current proof of concept quizzes across Swedish, Danish, German, US English, and Finnish using three automatically qualified, speaker-distinct FLEURS clips per language. It prepares the 15-clip fixed sequence behind a startup progress bar and uses each clip once. Remote originals are checksum-verified on first use, transformed with a recorded linear gain to approximately -23 LUFS, verified against a second checksum, and cached locally. Each submitted answer receives deterministic feedback and is saved as a typed attempt event in local SQLite; a broken or unsuitable clip can instead be reported and durably quarantined without scoring. The developer view reloads stored attempts and can export attempts and reports as JSON. Full source paths, speaker keys, transcripts, measurements, and integrity metadata stay server-side or in offline preparation data. Statistics, random selection, profiles, cloud sync, and cache eviction are intentionally not included yet.
 
 ## Requirements
 
@@ -8,6 +8,7 @@ The current proof of concept validates a checked-in audio manifest containing th
 - npm 9 or newer
 - Python 3.10 or newer for candidate generation
 - FFmpeg 8 for reproducible audio qualification
+- FFmpeg 8 available to the local server for first-use normalization
 - Internet access to `huggingface.co` on the first request for each clip
 
 ## Run locally
@@ -18,6 +19,38 @@ npm run dev -- --open
 ```
 
 The terminal prints the local URL (normally <http://localhost:5173>).
+
+### Developer tools
+
+Development builds include a collapsed **Developer tools** panel. **Answer all correctly** creates a correct stored attempt for every available question; **Answer all randomly** does the same with an independently random language choice for each question. Both actions skip locally quarantined clips, use `dev-attempt-` IDs, and leave the quiz completed. The panel is excluded from production builds and is intended to hold more quick actions later.
+
+## Local data
+
+The app creates schema version 1 at `.data/language-identification-quiz.sqlite3`, relative to the directory where the server starts. Set `LANGUAGE_QUIZ_DB_PATH` to use a different file. SQLite migrations run transactionally and can be run repeatedly.
+
+With the server running, use the developer link under **Stored attempt events** or export directly:
+
+```sh
+curl -o language-quiz-data.json http://localhost:5173/api/data-export
+```
+
+To inspect the database without the app, stop the server first or open it read-only:
+
+```sh
+sqlite3 -readonly .data/language-identification-quiz.sqlite3 '.tables'
+sqlite3 -readonly .data/language-identification-quiz.sqlite3 \
+  'SELECT occurred_at, clip_id, selected_language_id, was_correct FROM attempt_events ORDER BY occurred_at;'
+sqlite3 -readonly .data/language-identification-quiz.sqlite3 \
+  'SELECT occurred_at, clip_id, category, note FROM audio_reports ORDER BY occurred_at;'
+```
+
+To reset all local learning data, stop the server, export anything you want to keep, then remove the database and its SQLite sidecar files:
+
+```sh
+rm .data/language-identification-quiz.sqlite3
+rm -f .data/language-identification-quiz.sqlite3-shm
+rm -f .data/language-identification-quiz.sqlite3-wal
+```
 
 The five pinned records, mirror revision, checksums, source notes, attribution, and earlier delivery experiments are documented in [`AUDIO_PROVENANCE.md`](AUDIO_PROVENANCE.md).
 
@@ -93,3 +126,13 @@ python3 scripts/qualify_fleurs_audio.py
 ```
 
 The current report qualifies all 20 clips and deterministically selects 10 across the three anonymous speakers in a `4/3/3` distribution without consulting human decisions. It flags speaker groups 1 and 3 as the quietest and loudest sub-datasets: their median levels are -39.38 and -18.27 LUFS, versus -28.28 LUFS for group 2. The resulting 21.11 LU spread makes normalization advisable before live integration, but the target must be chosen with cross-language evidence rather than from Danish alone. See [`data/qualification/fleurs-da_dk-test.json`](data/qualification/fleurs-da_dk-test.json) and [`data/qualification/README.md`](data/qualification/README.md).
+
+## Regenerate the five-language proof pack
+
+The Increment 8 builder verifies pinned canonical metadata, joins checked-in SIB-FLEURS speaker maps, selects 20 candidates per language, downloads only those 100 mirror files, performs integrity and acoustic qualification, and exports three distinct speakers per language. It derives normalized copies at -23 LUFS without modifying the originals:
+
+```sh
+python3 scripts/prepare_five_language_pack.py
+```
+
+The candidate data, qualification report, and manifest fragment are generated under `data/candidates`, `data/qualification`, and `data/approved`. Copy the fragment to `src/lib/server/data/audio-manifest.json` only after reviewing the report and running the checks.

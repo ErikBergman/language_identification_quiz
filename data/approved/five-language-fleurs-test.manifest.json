@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "languages": [
+    {
+      "id": "swe",
+      "name": "Swedish"
+    },
+    {
+      "id": "dan",
+      "name": "Danish"
+    },
+    {
+      "id": "deu",
+      "name": "German"
+    },
+    {
+      "id": "eng",
+      "name": "English"
+    },
+    {
+      "id": "fin",
+      "name": "Finnish"
+    }
+  ],
+  "clips": [
+    {
+      "id": "quiz-clip-006",
+      "languageId": "swe",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "17136170552072948217",
+      "sourcePath": "sv_se/sv_se_0303.wav",
+      "durationMs": 16920,
+      "speakerKey": "fleurs:sv_se:3",
+      "byteLength": 541484,
+      "sha256": "e6b4c9dd9bb12d0b50037f80bd252ef908c0de304d6e8daa291bf973d387b473",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -34.57,
+        "truePeakDbtp": -14.1,
+        "outlierFlags": [
+          "speaker-subgroup-lowest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 11.57,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 541518,
+        "sha256": "12c4d0180541b94b8e052fbd74b3327fb52f51c0482782c22c4a2132e5b693fa",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -2.53
+      }
+    },
+    {
+      "id": "quiz-clip-007",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "5113709023058392545",
+      "sourcePath": "da_dk/da_dk_0655.wav",
+      "durationMs": 6660,
+      "speakerKey": "fleurs:da_dk:3",
+      "byteLength": 213164,
+      "sha256": "2654eb24e636b6aa80b150cef7f19f867bab3c6c63505270b3993d0617a59609",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -19.16,
+        "truePeakDbtp": -0.85,
+        "outlierFlags": [
+          "speaker-subgroup-highest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": -3.84,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 213198,
+        "sha256": "d85abd02c11ff4219732e2259f4e7d9636379f7b5fd73f12893b3ab136161bf1",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -4.69
+      }
+    },
+    {
+      "id": "quiz-clip-008",
+      "languageId": "deu",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "17107064293819566066",
+      "sourcePath": "de_de/de_de_0370.wav",
+      "durationMs": 11520,
+      "speakerKey": "fleurs:de_de:2",
+      "byteLength": 368684,
+      "sha256": "4e235f85de7db963ed6fe6e5921d04ab0d73c623b7970f81a55b27766af85d59",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -34.64,
+        "truePeakDbtp": -13.98,
+        "outlierFlags": [
+          "speaker-subgroup-lowest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 11.64,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 368718,
+        "sha256": "cfd2dfb4042fa77990534d15928531138ec12ce122a2e75a569029fde5ab399d",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -2.34
+      }
+    },
+    {
+      "id": "quiz-clip-009",
+      "languageId": "eng",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "6873447881355850328",
+      "sourcePath": "en_us/en_us_0526.wav",
+      "durationMs": 5640,
+      "speakerKey": "fleurs:en_us:2",
+      "byteLength": 180524,
+      "sha256": "7149cf9ec189cbd69ea4a06805ecf6f0eeed1df1132a9bc350b6a73bf6624ca5",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -53.99,
+        "truePeakDbtp": -35.48,
+        "outlierFlags": [
+          "speaker-subgroup-lowest-median-loudness",
+          "within-speaker-loudness-high"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 30.99,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 180558,
+        "sha256": "29bbe5d6d2c8a73bfa783104dff39d701e9095c52b06f5d781facd5a33d2f569",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -4.49
+      }
+    },
+    {
+      "id": "quiz-clip-010",
+      "languageId": "fin",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "4703268344004131109",
+      "sourcePath": "fi_fi/fi_fi_0645.wav",
+      "durationMs": 6540,
+      "speakerKey": "fleurs:fi_fi:2",
+      "byteLength": 209324,
+      "sha256": "c21a4bca67ef786b9590346822189d342f040dd161d0eb33ea0cb5f4c59af202",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -28.42,
+        "truePeakDbtp": -10.42,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 5.42,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 209358,
+        "sha256": "e059dc9b803f937a3e2fbef817ab63172093bab3bb61c173652903d4f8591981",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -5.0
+      }
+    },
+    {
+      "id": "quiz-clip-011",
+      "languageId": "swe",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "12340028161567901523",
+      "sourcePath": "sv_se/sv_se_0103.wav",
+      "durationMs": 9180,
+      "speakerKey": "fleurs:sv_se:2",
+      "byteLength": 293804,
+      "sha256": "b31473773abecb6e9972d30193893be68210292490d60cccf35234927f3e96f5",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -26.23,
+        "truePeakDbtp": -5.37,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 3.23,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 293838,
+        "sha256": "5c7262b748ffe12ea4b4ae8361abf156a01ce87603adbbd8226415259a9fab59",
+        "measuredIntegratedLufs": -23.01,
+        "measuredTruePeakDbtp": -2.14
+      }
+    },
+    {
+      "id": "quiz-clip-012",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "13832031985763220779",
+      "sourcePath": "da_dk/da_dk_0213.wav",
+      "durationMs": 14520,
+      "speakerKey": "fleurs:da_dk:2",
+      "byteLength": 464684,
+      "sha256": "631d49a2478684823636747c750922801b7f748e23c879ca7ccdefd176c4e9c6",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -27.63,
+        "truePeakDbtp": -6.22,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 4.63,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 464718,
+        "sha256": "fc69c9085140692bf27a9f38fd6a0c4cb718d70e3dd59a3bd6c9bbd08942c153",
+        "measuredIntegratedLufs": -23.15,
+        "measuredTruePeakDbtp": -1.59
+      }
+    },
+    {
+      "id": "quiz-clip-013",
+      "languageId": "deu",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "2746386222531531987",
+      "sourcePath": "de_de/de_de_0486.wav",
+      "durationMs": 13620,
+      "speakerKey": "fleurs:de_de:1",
+      "byteLength": 435884,
+      "sha256": "5f5f5ba29858f6bbf580e502830ab37f4fdb2062837dcbc128cc0b374dae9dcd",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -23.73,
+        "truePeakDbtp": -2.69,
+        "outlierFlags": [
+          "speaker-subgroup-highest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 0.73,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 435918,
+        "sha256": "dc8deceaf7aabae8be6d64057e9262cd861d8ce2b6f57d0e9232b652428ea702",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -1.96
+      }
+    },
+    {
+      "id": "quiz-clip-014",
+      "languageId": "eng",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "1042003289011443756",
+      "sourcePath": "en_us/en_us_0014.wav",
+      "durationMs": 5720,
+      "speakerKey": "fleurs:en_us:3",
+      "byteLength": 183084,
+      "sha256": "a816d3464c7784425610a6aab3fccd0117cad1c45a2f2bd9165c8ea1c9f5b8ad",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -29.74,
+        "truePeakDbtp": -11.26,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 6.74,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 183118,
+        "sha256": "19448eac4304ccf484db4ab416192e27a19d5c4ccdf7acd26f96e64a19bf369f",
+        "measuredIntegratedLufs": -23.01,
+        "measuredTruePeakDbtp": -4.52
+      }
+    },
+    {
+      "id": "quiz-clip-015",
+      "languageId": "fin",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "15337245025809118712",
+      "sourcePath": "fi_fi/fi_fi_0313.wav",
+      "durationMs": 10320,
+      "speakerKey": "fleurs:fi_fi:6",
+      "byteLength": 330284,
+      "sha256": "7c9fff15747817d67df4e77cea0be87daaf19fa82668f571a1801fd1b92d80df",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -27.88,
+        "truePeakDbtp": -12.5,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 4.88,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 330318,
+        "sha256": "c82b79c8e187ec4d1f04d68ab5de8ffbd378c2c750e56a79738882762430f45c",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -7.62
+      }
+    },
+    {
+      "id": "quiz-clip-016",
+      "languageId": "swe",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "8498124802668368222",
+      "sourcePath": "sv_se/sv_se_0689.wav",
+      "durationMs": 12660,
+      "speakerKey": "fleurs:sv_se:1",
+      "byteLength": 405164,
+      "sha256": "1f37d639f3f6f63cd7501206da588f222367d6defa81f61ad76e907b8668d5ab",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -18.5,
+        "truePeakDbtp": -0.22,
+        "outlierFlags": [
+          "speaker-subgroup-highest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": -4.5,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 405198,
+        "sha256": "df8a39933bda0dcbad1ac9875812c7b21ee1289392b2edd35ddc8087fd5342e9",
+        "measuredIntegratedLufs": -23.0,
+        "measuredTruePeakDbtp": -4.72
+      }
+    },
+    {
+      "id": "quiz-clip-017",
+      "languageId": "dan",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "782459723842126581",
+      "sourcePath": "da_dk/da_dk_0799.wav",
+      "durationMs": 9000,
+      "speakerKey": "fleurs:da_dk:1",
+      "byteLength": 288044,
+      "sha256": "d68b49148ef3f9a6edc7733b6e2b35c5b7a976b86449fe9cb09dbd65653c3842",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -39.24,
+        "truePeakDbtp": -19.18,
+        "outlierFlags": [
+          "speaker-subgroup-lowest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 16.24,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 288078,
+        "sha256": "d8031bda6865e8d2d21d3086a6a03ea88b11d651f6752deb8937da74baa87256",
+        "measuredIntegratedLufs": -22.99,
+        "measuredTruePeakDbtp": -2.94
+      }
+    },
+    {
+      "id": "quiz-clip-018",
+      "languageId": "deu",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "16369620900070164751",
+      "sourcePath": "de_de/de_de_0331.wav",
+      "durationMs": 11160,
+      "speakerKey": "fleurs:de_de:3",
+      "byteLength": 357164,
+      "sha256": "9f1df9f1a2d5fce7c5e6cc6b17d2218b437b5160178a7c32666f9c9516c7d21b",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -29.67,
+        "truePeakDbtp": -10.61,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 6.67,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 357198,
+        "sha256": "6430cba4e7ad274726c9dcd9d1e7516594b37d45ac9b2dc6a148b00f1b817f9f",
+        "measuredIntegratedLufs": -23.04,
+        "measuredTruePeakDbtp": -3.94
+      }
+    },
+    {
+      "id": "quiz-clip-019",
+      "languageId": "eng",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "16702780028313283623",
+      "sourcePath": "en_us/en_us_0245.wav",
+      "durationMs": 7520,
+      "speakerKey": "fleurs:en_us:1",
+      "byteLength": 240684,
+      "sha256": "2efd70674cf73691cd73471b4a1bc984a558e55091ad71369a40baf3b9c6dc23",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -20.99,
+        "truePeakDbtp": -1.46,
+        "outlierFlags": [
+          "speaker-subgroup-highest-median-loudness"
+        ]
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": -2.01,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 240718,
+        "sha256": "8a9a49869f7406bee4667d23ff1cc01ce878b106fbc58cb08abf128be7a48489",
+        "measuredIntegratedLufs": -22.99,
+        "measuredTruePeakDbtp": -3.47
+      }
+    },
+    {
+      "id": "quiz-clip-020",
+      "languageId": "fin",
+      "source": "fleurs",
+      "sourceRelease": "1cca811bb8ea4d370345f108f00518167040282c",
+      "sourceRecordId": "15894006638746780539",
+      "sourcePath": "fi_fi/fi_fi_0345.wav",
+      "durationMs": 11220,
+      "speakerKey": "fleurs:fi_fi:3",
+      "byteLength": 359084,
+      "sha256": "d09cc4a3fafa75d2239687a6166c13252dad10145d26837d961bc737c8eb07e9",
+      "license": "CC-BY-4.0",
+      "attribution": "Google FLEURS; file mirror prepared by FluidInference.",
+      "qualification": {
+        "rulesVersion": "five-language-audio-qualification-v1",
+        "decodePassed": true,
+        "durationPassed": true,
+        "silencePassed": true,
+        "clippingPassed": true,
+        "integratedLufs": -33.0,
+        "truePeakDbtp": -14.65,
+        "outlierFlags": []
+      },
+      "normalization": {
+        "method": "ffmpeg-linear-gain-v1",
+        "targetIntegratedLufs": -23.0,
+        "maximumTruePeakDbtp": -1.0,
+        "gainDb": 10.0,
+        "outputSampleRateHz": 16000,
+        "outputChannels": 1,
+        "outputCodec": "pcm_s16le",
+        "byteLength": 359118,
+        "sha256": "dcee7dab2e2d61e339b5b9aeca51087ce3efcef0e16677cf1c61abbc16acacf5",
+        "measuredIntegratedLufs": -23.09,
+        "measuredTruePeakDbtp": -4.65
+      }
+    }
+  ]
+}

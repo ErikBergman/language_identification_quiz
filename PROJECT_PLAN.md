@@ -570,6 +570,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 7b — Local audio reporting
 
+**Progress (2026-08-04):** Implemented an in-browser report action for the current clip with the six planned categories and an optional note. Each report retains the stable clip ID, timestamp, category, and trimmed note in memory; the reported clip is quarantined from later questions in the session, and the quiz advances or completes without submitting an answer. A focused pure-state test proves that later duplicate uses of a quarantined clip are skipped. Reports are not sent to a server and intentionally disappear on reload; persistence remains Increment 10.
+
 **Primary capability:** Report the current clip as unusable and continue the quiz.
 
 **Proof of concept:** A report action offers broken, silent, too quiet, too loud, wrong audio, and other categories, then advances without scoring an answer.
@@ -585,6 +587,12 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - No report, note, or audio leaves the computer.
 
 ### Increment 8 — First five-language audio pack
+
+**In-progress source decision (2026-08-04):** The example Norwegian path is not usable with the current delivery contract: the pinned individual-file mirror omits `nb_no`, while the official pinned FLEURS test audio is a roughly 233 MB archive rather than stable per-clip URLs. Dutch is also excluded from this proof because the pinned SIB-FLEURS Dutch test subset contains only two anonymous speakers, below the three-speaker gate. The bounded cluster is therefore Swedish, Danish, German, US English, and Finnish. All five exist in the pinned mirror and have at least three mapped speakers in SIB-FLEURS. Checked-in derived maps now record 372 Swedish, 465 Danish, 442 German, 320 English, and 461 Finnish mapped test clips.
+
+**Progress (2026-08-04):** Completed the 15-clip five-language proof pack. A generalized builder verifies pinned FLEURS metadata and SIB-FLEURS maps, selects speakers before 20 candidates per language, excludes duplicate sentences and ambiguous transcript/byte-length identities, downloads only the 100-candidate pool, and records integrity, PCM, silence, clipping, integrated-loudness, true-peak, within-speaker, and subgroup results. Eighty-seven candidates pass all hard checks; the live export uses 15 passing clips with three distinct speakers per language. The fixed manifest interleaves the five languages across three rounds, so every clip is used once before completion.
+
+**Normalization result (2026-08-04):** Selected source clips ranged from -53.99 to -18.50 LUFS. Cross-language crest-factor evidence supports a common -23 LUFS target with a -1 dBTP ceiling, so the server applies a recorded per-clip linear gain only after verifying the remote original. The 15 derived outputs measure from -23.15 to -22.99 LUFS and peak from -7.62 to -1.59 dBTP. Their derived byte lengths and SHA-256 values are independently pinned; originals remain unchanged. A runtime proof reproduced the checked-in normalized SHA-256 for `quiz-clip-006`, loaded all 15 clips, played the first clip, scored it, advanced cleanly, and produced no browser warnings or errors. IDs 1-5 are retired rather than rebound and remain locked to their original sources in `data/retired-audio-clips.json`. No Increment 9 attempt events were added.
 
 **Primary capability:** Quiz across five languages using automatically qualified remote clips.
 
@@ -614,6 +622,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Correct language, selected language, clip, timing, and replay count are captured.
 - Reloading the page may still erase events at this stage.
 
+**Progress (2026-08-04):** Implemented typed, session-only attempt events and a collapsible developer view. A submitted answer appends one event containing stable question and clip IDs, correct and selected language IDs, answer mode, correctness, ISO timestamp, elapsed response time, and replay count; replay count means successful plays after the first successful play for that question. Timing begins when the prepared question is presented and resets on advancement. The existing synchronous submission guard prevents duplicate events, and reporting a clip still advances without creating an attempt. Unit tests cover event construction, derived correctness, and invalid measurements. Browser proof double-clicked the first submission after one replay and produced exactly `attempt-001` with replay count 1, then submitted the second question and produced exactly `attempt-002` with replay count 0. Events intentionally remain in memory and disappear on reload; SQLite persistence remains Increment 10.
+
 ### Increment 10 — SQLite persistence
 
 **Primary capability:** Save and reload attempts locally.
@@ -629,6 +639,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Interrupted or duplicate submissions do not create corrupt state.
 - The user can inspect or export their own data through a documented developer procedure.
 - Audio reports and local clip quarantines survive an app restart.
+
+**Progress (2026-08-04):** Implemented schema-versioned local SQLite persistence for attempt events and audio reports. The server creates version 1 transactionally in `.data/language-identification-quiz.sqlite3` by default, supports a `LANGUAGE_QUIZ_DB_PATH` override, enables WAL journaling, and safely reruns migration setup. Browser-generated UUID record IDs are primary keys; client retry state reuses the same ID and inserts use conflict-safe no-ops, so double submissions and interrupted responses are idempotent. Runtime API validation checks timestamps, measurements, report categories, and derived correctness before writes. Page loading now restores attempts and reports, and every question advance consults the restored quarantine set. A developer endpoint exports schema version, attempts, and reports as JSON; the README documents export, read-only SQLite inspection, override, and reset procedures. Unit tests reopen the same database, verify migration repeatability, reload both record types, and prove duplicate inserts do not multiply rows. Manual proof saved an answer and audio report, restarted the server against the same file, reloaded the attempt, skipped the quarantined clip during navigation, and exported both records. Profiles, statistics, sync, and adaptation remain excluded for Increment 11 and later.
 
 ### Increment 11 — Basic performance summary
 

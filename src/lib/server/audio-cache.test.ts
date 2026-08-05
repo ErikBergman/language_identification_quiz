@@ -23,9 +23,12 @@ afterEach(async () => {
 	cacheDirectory = undefined;
 });
 
-async function makeCache(fetcher: typeof fetch) {
+async function makeCache(
+	fetcher: typeof fetch,
+	processor?: (bytes: Uint8Array, source: AudioSource) => Promise<Uint8Array>
+) {
 	cacheDirectory = await mkdtemp(join(tmpdir(), 'language-quiz-audio-cache-'));
-	return createAudioCache({ cacheDirectory, fetcher });
+	return createAudioCache({ cacheDirectory, fetcher, processor });
 }
 
 function audioResponse(bytes = audioBytes): Response {
@@ -66,5 +69,52 @@ describe('local audio cache', () => {
 		const cache = await makeCache(fetcher);
 
 		await expect(cache.get(source)).rejects.toThrow('integrity validation');
+	});
+
+	it('verifies and caches normalized bytes after verifying the remote original', async () => {
+		const normalizedBytes = new TextEncoder().encode('normalized audio bytes');
+		const normalizedSource: AudioSource = {
+			...source,
+			normalization: {
+				method: 'ffmpeg-linear-gain-v1',
+				gainDb: 4.25,
+				outputSampleRateHz: 16_000,
+				outputChannels: 1,
+				byteLength: normalizedBytes.byteLength,
+				sha256: createHash('sha256').update(normalizedBytes).digest('hex')
+			}
+		};
+		const fetcher = vi.fn<typeof fetch>().mockResolvedValue(audioResponse());
+		const processor = vi.fn().mockResolvedValue(normalizedBytes);
+		const cache = await makeCache(fetcher, processor);
+
+		const first = await cache.get(normalizedSource);
+		const second = await cache.get(normalizedSource);
+
+		expect(first.bytes).toEqual(normalizedBytes);
+		expect(second.status).toBe('hit');
+		expect(processor).toHaveBeenCalledOnce();
+		expect(fetcher).toHaveBeenCalledOnce();
+	});
+
+	it('rejects a normalized output that does not match its derived checksum', async () => {
+		const normalizedSource: AudioSource = {
+			...source,
+			normalization: {
+				method: 'ffmpeg-linear-gain-v1',
+				gainDb: 4.25,
+				outputSampleRateHz: 16_000,
+				outputChannels: 1,
+				byteLength: 12,
+				sha256: 'a'.repeat(64)
+			}
+		};
+		const fetcher = vi.fn<typeof fetch>().mockResolvedValue(audioResponse());
+		const processor = vi.fn().mockResolvedValue(new TextEncoder().encode('wrong'));
+		const cache = await makeCache(fetcher, processor);
+
+		await expect(cache.get(normalizedSource)).rejects.toThrow(
+			'Normalized audio failed integrity validation'
+		);
 	});
 });
