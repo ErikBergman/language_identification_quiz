@@ -1,6 +1,6 @@
 # Language Identification Quiz
 
-The current proof of concept quizzes across Swedish, Danish, German, US English, and Finnish using three automatically qualified, speaker-distinct FLEURS clips per language. It prepares the 15-clip fixed sequence behind a startup progress bar and uses each clip once. Remote originals are checksum-verified on first use, transformed with a recorded linear gain to approximately -23 LUFS, verified against a second checksum, and cached locally. Each submitted answer receives deterministic feedback and is saved as a typed attempt event in local SQLite; a broken or unsuitable clip can instead be reported and durably quarantined without scoring. An on-page summary shows overall and per-language accuracy from all stored attempts, while the developer view can export attempts and reports as JSON. Full source paths, speaker keys, transcripts, measurements, and integrity metadata stay server-side or in offline preparation data. Confusion analysis, random question selection, profiles, cloud sync, and cache eviction are intentionally not included yet.
+The current proof of concept quizzes across Swedish, Danish, German, US English, and Finnish using three automatically qualified, speaker-distinct FLEURS clips per language. It prepares the 15-clip fixed sequence behind a startup progress bar and uses each clip once. Remote originals are checksum-verified on first use, transformed with a recorded linear gain to approximately -23 LUFS, verified against a second checksum, and cached locally. Each submitted answer receives deterministic feedback and is saved as a typed attempt event in local SQLite; a broken or unsuitable clip can instead be reported and durably quarantined without scoring. An on-page summary shows overall and per-language accuracy from all stored attempts, while the developer view can export attempts and reports as JSON. A validated 10-language inventory now fixes the stable product IDs and taxonomy records that later scope controls will use. Full source paths, speaker keys, transcripts, measurements, and integrity metadata stay server-side or in offline preparation data. Confusion analysis, random question selection, profiles, cloud sync, and cache eviction are intentionally not included yet.
 
 ## Requirements
 
@@ -53,6 +53,12 @@ rm -f .data/language-identification-quiz.sqlite3-wal
 ```
 
 The five pinned records, mirror revision, checksums, source notes, attribution, and earlier delivery experiments are documented in [`AUDIO_PROVENANCE.md`](AUDIO_PROVENANCE.md).
+
+## Canonical language inventory
+
+The checked-in inventory at [`src/lib/server/data/language-inventory.json`](src/lib/server/data/language-inventory.json) contains the five live languages plus Norwegian Bokmål, Dutch, French, Spanish, and Russian. Its Glottocodes and ISO 639-3 codes are researched against pinned Glottolog 5.3 metadata. App IDs are permanent: display labels may be corrected later without changing saved identifiers.
+
+Each entry records an editorial variety decision separately from its audio variety. In particular, English currently has US-only FLEURS audio; Norwegian Bokmål is retained as the ISO `nob` standard-specific entry and is a dialect-level languoid in Glottolog; and the future Dutch, French, Spanish, Russian, and Bokmål entries make no audio-locale claim yet. Server startup validation requires every live audio-manifest ID and display name to resolve to this inventory.
 
 ## Checks
 

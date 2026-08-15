@@ -672,6 +672,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 - Every audio manifest language exists in the inventory.
 - Ambiguities are documented rather than hidden.
 
+**Progress (2026-08-15):** Completed the 10-language schema proof with permanent ISO-based app IDs for Swedish, Danish, German, English, Finnish, Norwegian Bokmål, Dutch, French, Spanish, and Russian. Each entry records its display and Glottolog names, Glottocode, ISO 639-3 code, Glottolog level, canonical record URL, reviewed variety notes, and an audio variety only when clips are actually live. Taxonomy metadata is pinned to Glottolog 5.3, including its exact languoid CSV URL and SHA-256, access date, attribution, and CC BY 4.0 license. Exact fixture tests lock all 10 ID-to-taxonomy mappings, while schema validation rejects duplicate IDs, duplicate taxonomy identifiers, missing variety decisions, and malformed source records. Server startup now rejects any audio-manifest language that is absent from the inventory or has a mismatched display name. The ambiguity record explicitly preserves US-only evidence under the broader English label and treats Norwegian Bokmål as Glottolog's dialect-level `norw1259` / ISO `nob`, not generic Norwegian; future languages make no audio-variety claim until clips exist. No family paths, scope UI, or broader inventory were added.
+
 ### Increment 13 — Pinned Glottolog family import
 
 **Primary capability:** Derive family paths for the small inventory from a pinned Glottolog release.
@@ -1101,4 +1103,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Implement Increment 12 only: add and validate a small canonical inventory of 10 researched languages with immutable app IDs, display names, Glottocodes, ISO 639-3 codes, variety notes, and pinned source metadata. Every language in the live audio manifest must resolve to the inventory. Document ambiguous variety choices explicitly. Stop before importing Glottolog family paths, adding scope selection, or expanding beyond the 10-language proof.
+Implement Increment 13 only: derive deterministic family paths for the 10-language proof inventory from the already pinned Glottolog 5.3 release. Record attribution, preserve the reviewed language and variety decisions, and make any manual exception explicit and reproducible. Stop before adding country geography, family-selection UI, free-selection UI, or expanding the inventory.

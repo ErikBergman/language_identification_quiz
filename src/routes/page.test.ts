@@ -15,7 +15,7 @@ describe('manifest-driven question sequence', () => {
 
 		expect(head).toContain('<title>Language Identification Quiz</title>');
 		expect(body).toContain('Language Identification Quiz');
-		expect(body).toContain('poc-11');
+		expect(body).toContain('poc-12');
 		expect(body).toContain('Question 1 of 15');
 		expect(body).toContain('Preparing 15 clips · usually about 4.0 seconds');
 		expect(body).toContain('aria-label="Preparing quiz audio"');

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "idPolicy": "App IDs are permanent lowercase ISO 639-3 codes for this proof inventory. Renames may change displayName, never id.",
+  "source": {
+    "name": "Glottolog",
+    "version": "5.3",
+    "accessedAt": "2026-08-15",
+    "downloadUrl": "https://glottolog.org/download",
+    "dataUrl": "https://cdstar.eva.mpg.de/bitstreams/EAEA0-608B-9919-A962-0/glottolog_languoid.csv.zip",
+    "dataSha256": "47fcc04c18f3f6bff43198b5be14f1f6954600c90573373df9ecf6fc12622bfb",
+    "license": "CC-BY-4.0",
+    "attribution": "Glottolog 5.3, edited by Harald Hammarström, Robert Forkel, Martin Haspelmath, and Sebastian Bank."
+  },
+  "languages": [
+    {
+      "id": "swe",
+      "displayName": "Swedish",
+      "glottologName": "Swedish",
+      "glottocode": "swed1254",
+      "iso639_3": "swe",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/swed1254",
+      "varietyNotes": ["The broad Swedish label is retained; the current audio is limited to FLEURS' Sweden locale and does not establish coverage of every Swedish variety."],
+      "audioVariety": { "source": "FLEURS", "locale": "sv_se", "description": "Read Swedish speech collected for the Sweden locale." }
+    },
+    {
+      "id": "dan",
+      "displayName": "Danish",
+      "glottologName": "Danish",
+      "glottocode": "dani1285",
+      "iso639_3": "dan",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/dani1285",
+      "varietyNotes": ["The broad Danish label is retained; the current audio is limited to FLEURS' Denmark locale and does not establish coverage of every Danish variety."],
+      "audioVariety": { "source": "FLEURS", "locale": "da_dk", "description": "Read Danish speech collected for the Denmark locale." }
+    },
+    {
+      "id": "deu",
+      "displayName": "German",
+      "glottologName": "German",
+      "glottocode": "stan1295",
+      "iso639_3": "deu",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/stan1295",
+      "varietyNotes": ["This entry means Standard German, not every Germanic variety commonly grouped under a broad German label."],
+      "audioVariety": { "source": "FLEURS", "locale": "de_de", "description": "Read Standard German speech collected for the Germany locale." }
+    },
+    {
+      "id": "eng",
+      "displayName": "English",
+      "glottologName": "English",
+      "glottocode": "stan1293",
+      "iso639_3": "eng",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/stan1293",
+      "varietyNotes": ["The user-facing language is English, but the current audio represents US English only; that narrower evidence must not be presented as global English coverage."],
+      "audioVariety": { "source": "FLEURS", "locale": "en_us", "description": "Read English speech collected for the United States locale." }
+    },
+    {
+      "id": "fin",
+      "displayName": "Finnish",
+      "glottologName": "Finnish",
+      "glottocode": "finn1318",
+      "iso639_3": "fin",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/finn1318",
+      "varietyNotes": ["The broad Finnish label is retained; the current audio is limited to FLEURS' Finland locale and does not establish coverage of every Finnish variety."],
+      "audioVariety": { "source": "FLEURS", "locale": "fi_fi", "description": "Read Finnish speech collected for the Finland locale." }
+    },
+    {
+      "id": "nob",
+      "displayName": "Norwegian Bokmål",
+      "glottologName": "Norwegian Bokmål",
+      "glottocode": "norw1259",
+      "iso639_3": "nob",
+      "glottologLevel": "dialect",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/norw1259",
+      "varietyNotes": ["Glottolog classifies Bokmål as a dialect-level languoid, while ISO 639-3 assigns nob.", "Bokmål is a written standard and does not uniquely identify a spoken Norwegian variety; the app intentionally avoids the broader nor identifier and must review any future audio locale before activation."],
+      "audioVariety": null
+    },
+    {
+      "id": "nld",
+      "displayName": "Dutch",
+      "glottologName": "Dutch",
+      "glottocode": "dutc1256",
+      "iso639_3": "nld",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/dutc1256",
+      "varietyNotes": ["This inventory decision covers Dutch under nld; a future audio locale must be recorded explicitly rather than assumed from the display label."],
+      "audioVariety": null
+    },
+    {
+      "id": "fra",
+      "displayName": "French",
+      "glottologName": "French",
+      "glottocode": "stan1290",
+      "iso639_3": "fra",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/stan1290",
+      "varietyNotes": ["The broad French label does not choose a regional audio variety; that choice must be explicit before clips become live."],
+      "audioVariety": null
+    },
+    {
+      "id": "spa",
+      "displayName": "Spanish",
+      "glottologName": "Spanish",
+      "glottocode": "stan1288",
+      "iso639_3": "spa",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/stan1288",
+      "varietyNotes": ["Spanish has materially different regional varieties; no Spain or Latin American audio locale is implied until one is recorded here."],
+      "audioVariety": null
+    },
+    {
+      "id": "rus",
+      "displayName": "Russian",
+      "glottologName": "Russian",
+      "glottocode": "russ1263",
+      "iso639_3": "rus",
+      "glottologLevel": "language",
+      "recordUrl": "https://glottolog.org/resource/languoid/id/russ1263",
+      "varietyNotes": ["The broad Russian label is retained; a future audio locale must be recorded explicitly rather than inferred from the language name."],
+      "audioVariety": null
+    }
+  ]
+}
