@@ -644,6 +644,8 @@ Every numbered increment has exactly one primary capability. Do not combine adja
 
 ### Increment 11 — Basic performance summary
 
+**Progress (2026-08-05):** Implemented a visible overall and per-language accuracy summary derived from the stored attempt events already loaded by the page. Before the first answer it shows a dedicated empty state. Afterward it shows correct/attempt totals, one-decimal percentage accuracy, and a table covering every current manifest language; supported languages without attempts remain visible as `No attempts`, and historical attempts for a language no longer in the manifest are retained under their stable ID. Every event counts, including repeated attempts for the same question, and an incorrect selection is attributed to the correct/tested language. The summary updates immediately after ordinary submissions and developer auto-answer actions. Pure unit tests cover empty data, repeated attempts, incorrect selections, percentage rounding, and historical IDs; server-rendered page tests cover both UI states. A live-browser proof was unavailable because the execution sandbox could not open a localhost listening port. No confusion matrix, scheduling, or achievements were added.
+
 **Primary capability:** Display overall and per-language accuracy from stored attempts.
 
 **Proof of concept:** A simple text/table summary; no charting library yet.
@@ -1099,4 +1101,4 @@ When blocked, record the precise failed assumption and build the smallest experi
 
 ## 18. Immediate next action
 
-Implement Increment 7b without changing the live manifest: add a local report action for the current quiz clip with broken, silent, too quiet, too loud, wrong audio, and other categories. Reporting must advance without scoring the question, quarantine the clip from subsequent local selection, retain its stable ID and category, and send nothing remotely. Stop before persisting reports across restarts, applying Danish qualification rules to another language, choosing a normalization target, changing the live manifest, or starting Increment 8.
+Implement Increment 12 only: add and validate a small canonical inventory of 10 researched languages with immutable app IDs, display names, Glottocodes, ISO 639-3 codes, variety notes, and pinned source metadata. Every language in the live audio manifest must resolve to the inventory. Document ambiguous variety choices explicitly. Stop before importing Glottolog family paths, adding scope selection, or expanding beyond the 10-language proof.

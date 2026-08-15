@@ -13,6 +13,7 @@
 	} from '$lib/audio-reports';
 	import { BUILD_ID } from '$lib/build';
 	import { buildDevAnswerPlan, type DevAnswerMode } from '$lib/dev-actions';
+	import { summarizePerformance } from '$lib/performance-summary';
 	import { getPlayerView, type PlaybackPhase } from '$lib/player';
 	import {
 		createQuestions,
@@ -76,6 +77,7 @@
 	$: isFinalQuestion = nextQuestionIndex === null;
 	$: availableQuestionCount =
 		questions.length - new Set(audioReports.map((report) => report.clipId)).size;
+	$: performanceSummary = summarizePerformance(attemptEvents, languageOptions);
 
 	function getCacheMessage(currentPhase: CachePhase, cachedCount: number): string {
 		switch (currentPhase) {
@@ -407,6 +409,45 @@
 				{/if}
 			</details>
 		{/if}
+
+		<div class="performance-summary" aria-labelledby="performance-title">
+			<h2 id="performance-title">Performance</h2>
+			{#if performanceSummary.attemptCount === 0}
+				<p class="performance-empty">Answer a question to see your accuracy here.</p>
+			{:else}
+				<p class="overall-accuracy">
+					<strong>{performanceSummary.accuracyPercent}% overall</strong>
+					· {performanceSummary.correctCount} of {performanceSummary.attemptCount} answers correct
+				</p>
+				<div class="performance-table-wrap">
+					<table>
+						<caption>Accuracy by tested language</caption>
+						<thead>
+							<tr>
+								<th scope="col">Language</th>
+								<th scope="col">Correct</th>
+								<th scope="col">Attempts</th>
+								<th scope="col">Accuracy</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each performanceSummary.languages as language}
+								<tr>
+									<th scope="row">{language.label}</th>
+									<td>{language.correctCount}</td>
+									<td>{language.attemptCount}</td>
+									<td>
+										{language.accuracyPercent === null
+											? 'No attempts'
+											: `${language.accuracyPercent}%`}
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{/if}
+		</div>
 
 		{#if quizCompletedByReport}
 			<p class="completion">
@@ -793,6 +834,69 @@
 
 	.dev-status {
 		font-weight: 700;
+	}
+
+	.performance-summary {
+		margin: 0 0 1rem;
+		padding: 1rem;
+		border: 1px solid #cfdbd3;
+		border-radius: 0.75rem;
+		background: #f7faf7;
+	}
+
+	.performance-summary h2 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+
+	.performance-empty,
+	.overall-accuracy {
+		margin: 0.65rem 0 0;
+		color: #52615d;
+	}
+
+	.performance-table-wrap {
+		overflow-x: auto;
+		margin-top: 0.85rem;
+	}
+
+	.performance-summary table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.performance-summary caption {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		clip-path: inset(50%);
+	}
+
+	.performance-summary th,
+	.performance-summary td {
+		padding: 0.55rem 0.45rem;
+		border-bottom: 1px solid #dce7e0;
+		text-align: right;
+	}
+
+	.performance-summary th:first-child {
+		padding-left: 0;
+		text-align: left;
+	}
+
+	.performance-summary th:last-child,
+	.performance-summary td:last-child {
+		padding-right: 0;
+	}
+
+	.performance-summary tbody tr:last-child th,
+	.performance-summary tbody tr:last-child td {
+		border-bottom: 0;
 	}
 
 	.persistence-error {

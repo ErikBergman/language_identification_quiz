@@ -15,7 +15,7 @@ describe('manifest-driven question sequence', () => {
 
 		expect(head).toContain('<title>Language Identification Quiz</title>');
 		expect(body).toContain('Language Identification Quiz');
-		expect(body).toContain('poc-10');
+		expect(body).toContain('poc-11');
 		expect(body).toContain('Question 1 of 15');
 		expect(body).toContain('Preparing 15 clips · usually about 4.0 seconds');
 		expect(body).toContain('aria-label="Preparing quiz audio"');
@@ -37,11 +37,59 @@ describe('manifest-driven question sequence', () => {
 		expect(body).toContain('Developer tools');
 		expect(body).toContain('Answer all correctly');
 		expect(body).toContain('Answer all randomly');
+		expect(body).toContain('Performance');
+		expect(body).toContain('Answer a question to see your accuracy here.');
+		expect(body).not.toContain('Accuracy by tested language');
 		expect(body).toContain('Stored attempt events (0)');
 		expect(body).toContain('No submitted answers have been stored.');
 		expect(body).toContain('/api/data-export');
 		expect(body).not.toContain('the clip is Swedish');
 		expect(body).not.toContain('Next question');
 		expect(body).not.toContain('Quiz complete');
+	});
+
+	it('renders overall and per-language accuracy from stored attempts', () => {
+		const { body } = render(Page, {
+			props: {
+				data: {
+					audioManifest: PUBLIC_AUDIO_MANIFEST,
+					audioReports: [],
+					attemptEvents: [
+						{
+							id: 'attempt-001',
+							occurredAt: '2026-08-05T10:00:00.000Z',
+							questionId: 'question-001',
+							clipId: 'quiz-clip-006',
+							correctLanguageId: 'swe',
+							selectedLanguageId: 'swe',
+							answerMode: 'multiple-choice',
+							responseTimeMs: 1_000,
+							replayCount: 0,
+							wasCorrect: true
+						},
+						{
+							id: 'attempt-002',
+							occurredAt: '2026-08-05T10:01:00.000Z',
+							questionId: 'question-002',
+							clipId: 'quiz-clip-007',
+							correctLanguageId: 'dan',
+							selectedLanguageId: 'swe',
+							answerMode: 'multiple-choice',
+							responseTimeMs: 1_500,
+							replayCount: 1,
+							wasCorrect: false
+						}
+					]
+				}
+			}
+		});
+
+		expect(body).toContain('<strong>50% overall</strong>');
+		expect(body).toContain('1 of 2 answers correct');
+		expect(body).toContain('Accuracy by tested language');
+		expect(body).toContain('<th scope="row"');
+		expect(body).toContain('>Swedish</th>');
+		expect(body).toContain('>Danish</th>');
+		expect(body).toContain('No attempts');
 	});
 });
